@@ -1,173 +1,142 @@
-# 🎨 UTools Beautifier
+# UTools-Beautifier
 
-> 专为 ZTE F50 路由器 UFI-TOOLS 打造的插件集合
+> Userscript plugin collection for the ZTE F50 UFI-TOOLS web console.
 
-[![License](https://img.shields.io/badge/license-MIT-green)](#)
-[![UFI-TOOLS](https://img.shields.io/badge/UFI--TOOLS-v4.0.0-orange)](#)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![UFI-TOOLS v4.0.0](https://img.shields.io/badge/UFI--TOOLS-v4.0.0-orange.svg)
 
----
-## 效果
-<img width="1244" height="1134" alt="image" src="https://github.com/user-attachments/assets/6f04bf82-1dac-4d17-b265-4170df5a1904" />
+English · [简体中文](README.zh-CN.md)
 
+UTools-Beautifier turns the stock UFI-TOOLS management page of a ZTE F50 portable router into a manageable, desktop-like console. It ships four independent, single-file JavaScript plugins: a full UI rebuild, a plugin organizer, a phone/SMS panel, and a carrier info workspace with official balance and data queries. Every plugin is plain JavaScript that runs in the browser, with no build step and no server component. The plugin interface is in Chinese, matching the target firmware.
 
----
+![UTools-Beautifier overview](https://github.com/user-attachments/assets/6f04bf82-1dac-4d17-b265-4170df5a1904)
 
-## 当前发布
+## Plugins
 
-**Web 重构 v26.18.1**（内部标识：`26.18.1-communications-scope`）是当前最新版本。设备概览移除重复信号徽标，菜单栏信号与 RSRP 等射频指标保留。搭配 **电话与短信 v1.4.1**：紧凑拨号盘、独立滚动的短信会话、手机双视图、新短信、会话草稿、后台刷新与更准确的发送状态。统一设置中心、桌面首页一屏展示、半透明壁纸底板和插件保存后的持久化回读校验均保留。
+All four plugins are released at the repository root and are imported through the UTools page.
 
-- [下载最新 Web 重构插件](Web重构_v26.18.1.js)
-- [查看更新日志](CHANGELOG.md)
-- [给仓库点 Star](https://github.com/LceAn/UTools-Beautifier/stargazers)
+| File | Version | What it does |
+| --- | --- | --- |
+| `Web重构_v26.18.1.js` | 26.18.1 | Rebuilds the console UI with grouped navigation, a home dashboard, themes, wallpaper and a settings center. |
+| `UTools-Beautifier-V1.0.1.js` | 1.0.1 | Organizer only: moves native plugin buttons into a toolbox drawer or hides them. |
+| `电话与短信_V1.4.1.js` | 1.4.1 | Adds a dialer and an SMS conversation panel to the console. |
+| `运营商信息_V1.4.0.js` | 1.4.0 | Identifies the SIM carrier, shows SIM/network status and helps query official balance and data records. |
 
-**运营商信息 v1.4.0** 已同步更新：用量概览、官方回执和查询设置分栏，结果逐项标注来源与时间，历史余额及加油包记录不再混同于实时余量。
+## Features
 
-## 📦 插件列表
+- **Rebuilt console (`Web重构`)** — grouped navigation (Home / Status / Network / System / Tools / Extensions), a signal-aware brand icon with six states (good, ok, weak, bad, offline, unknown), carrier and network-type pills, an online-status indicator, light/dark/system themes and responsive desktop, tablet and phone layouts.
+- **Home dashboard** — connection, radio metrics, live traffic and system resources on one screen; eight CPU cores with usage, frequency and temperature shown without expanding; exit IPv4/IPv6 addresses can be copied by mouse or keyboard.
+- **Wallpaper and appearance** — Bing daily image, random photography presets, CSS gradients or a custom URL, backed by translucency settings and 10+ style options.
+- **Settings center and diagnostics** — unified settings with category search, native message-forwarding configuration, plugin management, compatibility switches, a network diagnostic summary with a redacted report, and an about page that checks the latest WebOS source and stars through the same-origin proxy.
+- **Plugin organizer (`UTools-Beautifier`)** — three zones per button (visible on home, in the toolbox drawer, fully hidden); it wraps `appendChild` on the plugin container so newly added plugin buttons are routed automatically, and closes its own dialogs when another modal opens.
+- **Phone and SMS (`电话与短信`)** — adaptive keypad, call answer/hang-up, two-pane SMS threads on desktop and list/conversation switching on mobile; new messages, per-thread in-memory drafts, character count and validation; silent refresh every 15 seconds that reuses DOM nodes so reading position is kept.
+- **Carrier info (`运营商信息`)** — local detection of China Mobile, Unicom, Telecom and China Broadnet (CMCC / CUCC / CTCC / CBN), SIM and network overview, official SMS queries (`10086`, `10010`, `10001`), and a three-tab workspace (usage overview, official replies, query settings) with searchable replies and masked verification codes.
+- **China Broadnet (10099) support** — the plugin polls the F50 SMS list for `10099` messages, decodes Base64/Unicode official replies and keeps polling every minute while the panel is open; it does not store gateway login state.
 
-本仓库包含 4 个已上线插件，均可通过 UTools 页面「插件功能 → 增加插件」导入：
+## Quick Start
 
-### 1. Web 重构 `Web重构_v26.18.1.js`
+### Import through the UTools page (recommended)
 
-控制台 UI 全面重构，将原始页面升级为类操作系统的多分组导航体验。
+> Importing a `.js` file directly can fail every time with an error. Create an empty text plugin and paste the code instead.
 
-- **紧凑首页**：连接指标集中展示，网速与信号桌面并排；资源区去除多层卡片，通信与维护操作统一放在底部
-- **刷新与地址**：图标刷新按钮、间隔选择和自动刷新复选框；出口 IPv4 / IPv6 完整换行，支持鼠标和键盘复制
+1. Open the UTools page at `http://192.168.100.1:2333/`.
+2. Click **插件功能** (Plugin features) → **增加插件** (Add plugin).
+3. Create a new **empty text plugin** instead of importing the `.js` file.
+4. Open the new plugin in **edit mode**.
+5. Copy the entire content of the desired plugin file from the table above, paste it and save.
+6. Refresh the page; the plugin is active.
 
-- 🧭 **五大分组导航** — 状态 / 网络 / 系统 / 工具 / 扩展，顶栏胶囊切换
-- 🎭 **信号心情图标** — 品牌标识实时反映信号状态（😊良好 → 😴离线），6 级渐变色
-- 🏷️ **网络状态胶囊** — 运营商 + 网络类型徽章（5G 绿/4G 蓝）+ WiFi 状态 + 信号强度
-- 👤 **登录状态指示** — CSS 纯绘图标 + 绿/红在线状态圆点
-- 🌗 **双主题** — 日间 / 夜间 / 跟随系统，完整的 Light/Dark 主题
-- 🖼️ **背景图系统** — Bing 每日风景 / 随机摄影 / CSS 渐变 / 自定义 URL
-- ⚙️ **设置中心** — 桌面侧栏与手机下拉导航，统一内容滚动区；功能中心使用二级分类，消息转发、插件管理和兼容开关保持独立页面
-- 📡 **网络诊断** — 汇总连接、信号、流量、网络地址和系统负载，支持脱敏报告与原生测速入口
-- 🧠 **CPU 核心明细** — 默认直接显示全部核心的占用、频率与温度，无需点击展开
-- 🎨 **10+ 美化选项** — 圆角、阴影、胶囊按钮、玻璃拟态、渐变标题、悬停动效等
-- 📋 **配置管理** — 导出/导入配置、恢复默认
-- 🔄 **版本与支持** — 关于页优先通过 UFI-TOOLS 同源代理读取最新 WebOS 源码、默认分支和 Stars；直连受限时自动回退到本地更新服务
-- 💾 **持久化保存** — 保存插件前检查登录状态，兼容空响应与多种返回格式，写入后自动回读比对，避免误报成功或失败
-- 📱 **响应式适配** — 桌面 / 平板 / 手机三断点自适应
+### Inject from the browser console (fallback)
 
-### 2. UTools 工具箱 `UTools-Beautifier-V1.0.1.js`
+1. Open the UTools page and press `F12`.
+2. Switch to the **Console** tab.
+3. Paste the full plugin source and press `Enter`.
 
-纯插件收纳管理，Bartender 模式让主界面保持整洁。
+### First run notes
 
-- 📦 **拖拽收纳** — 将插件按钮分为三个区域：主页可见 / 收纳箱 / 彻底隐藏
-- 🔄 **智能抓取** — MutationObserver 监听 DOM，新安装的插件自动纳入管理
-- ⚡ **轻量纯净** — 不含界面美化，专注收纳功能，无多余副作用
+- On first load the Web plugin shows a welcome dialog that identifies the device; on non-F50 devices it recommends turning off heavy enhancements with one click.
+- The organizer remembers button placement in `localStorage` under `kano_beautifier_v1_config`; the Web plugin stores its settings under `kano_webos_config_v26_clean`.
+- After updating a plugin, reload the UTools page so the old instance is replaced.
 
-### 3. 电话与短信 `电话与短信_V1.4.1.js`
+## Usage
 
-为路由器添加拨号和短信功能。
+| Plugin | Entry point | Notes |
+| --- | --- | --- |
+| `Web重构_v26.18.1.js` | Header navigation and home dashboard | Exposes `window.KanoWebOS` (`openSettingsDialog`, `openNetworkDiagnostics`, `switchGroup`, `exportConfig`, `applyAppearance`, `openToolboxDrawer`, `openPhoneSms`, `destroy`, among others). Saving a plugin reads it back to verify the write. |
+| `UTools-Beautifier-V1.0.1.js` | "扩展工具" section in the function list: 收纳箱 (drawer) and 收纳设置 (settings) | Drawer holds secondary buttons; settings hosts the three-zone routing board and an about/update tab. No visual restyling. |
+| `电话与短信_V1.4.1.js` | Toolbar button or `window.KanoPhoneSMS.open()` | Public API: `open`, `close`, `dial`, `hangup`, `answer`, `refreshStatus`, `readSmsList`, `sendSms`. |
+| `运营商信息_V1.4.0.js` | Home card "运营商信息" or `window.KanoOperatorInfo.open()` | Public API also includes `refresh`, `readReplies`, `sendQuery`, `queryBroadcastApi`, `setBroadcastApiUrl`, `getBroadcastApiUrl`, `detectOperator`, `parseCarrierSms`, `destroy`. |
 
-- **自适应拨号盘** — 拨号区和状态区撑满面板，按键随可用高度伸展；支持光标位置输入、拨号、接听和挂断，查询失败不会误报通话结束
-- **短信会话** — 桌面左右分栏，手机在列表与会话之间切换，聊天记录独立滚动
-- **新建与草稿** — 新短信、字符统计、号码与内容校验；不同会话独立保留本次页面中的草稿，关闭面板不会丢失，刷新整页后清除
-- **搜索与刷新** — 按号码或内容搜索，短信页每 15 秒静默刷新；按消息 ID 复用节点，仅更新变化的内容，保留阅读位置，读取失败保留已有内容
-- **发送与重发** — 防止重复提交，仅新出现的设备记录可确认发送；失败恢复草稿，重发先进入编辑，不直接发送；设备发送记录不等同于送达回执
-- **消息操作** — 回复、复制和确认后删除，支持日夜主题、键盘切换和焦点管理
+### Optional: 10099-Tracker local service
 
-### 4. 运营商信息 `运营商信息_V1.4.0.js`
+The carrier plugin reads `10099` SMS directly from the F50, so no extra service is required. If you need the full resource breakdown from the China Broadnet mini-program API, the repository includes [10099-Tracker](10099-Tracker/README.md), a self-hosted proxy that caches official traffic data. The F50 firmware has no Python, Node or Docker, so run it on a trusted machine that does. The first run always requires a short-lived cURL copied from the official mini-program; the service then refreshes every 15 minutes.
 
-识别当前 SIM 运营商，查看网络与 SIM 状态，并通过运营商官方服务号码查询余额和流量。
+```bash
+cd 10099-Tracker
+./run-native.sh                 # creates .venv, installs requests, serves on port 8000
+# or
+cp .env.example .env
+docker compose up -d --build
+```
 
-- **本地自动识别** — 结合运营商名称、IMSI/PLMN 和 ICCID 识别移动、联通、电信与广电
-- **SIM 与网络概览** — 显示 SIM 状态、网络制式、信号、漫游、连接状态和脱敏设备标识
-- **官方短信查询** — 支持移动 `10086`、联通 `10010`、电信 `10001` 的余额/流量查询
-- **三页工作区** — 用量概览、官方回执和查询设置独立展示，支持日夜主题、手机布局、键盘切换与焦点管理
-- **广电自动读取** — 从 F50 设备自动读取 `10099` 官方短信，关闭面板仍每分钟轮询；按指标选择最近记录并保留原文来源，不把历史数据当作实时结果
-- **准确的指标范围** — 余额阈值提醒不当作精确余额，验证码不参与解析；加油包、通用流量等按回执范围展示，已用量不跨短信拼接
-- **回执工作流** — 搜索、分类、加载更多、原文定位和复制；刷新复用消息节点、保留阅读位置，安全验证码默认遮蔽
-- **广电服务入口** — 当前卡无法用菜单序号继续交互，该短信入口保持停用；客服入口仅转到拨号盘，不会直接呼叫
-- **查询服务设置** — 可在界面保存显式 API 地址、读取服务和打开授权页面；原有地址及运营商选择继续沿用，失败保留结果并标为缓存或历史记录
-- **凭据隔离** — 默认不连接外部服务；启用可选 Tracker 时也只保存显式配置的服务 URL，不保存广电 App/小程序的 `Access`、`Session` 或加密请求数据
-- **回执自动解析** — 从官方回复提取话费、流量、语音、短信、套餐名称与有效期
-- **无效指令识别** — 官方回复“指令有误或不存在”时明确提示，不再显示成查询成功
-- **回复自动追踪** — 查询后轮询短信列表，区分运营商回执与已发送指令
-- **WebOS 直接集成** — 暴露 `window.KanoOperatorInfo.open()`，首页“运营商信息”卡片可直接打开
+Open `http://127.0.0.1:8000/`, enter the token from `data/admin_token`, paste the cURL and save. Then connect the plugin to `http://<service-host>:8000/traffic?details=1` under **运营商信息 → 查询设置 → 广电查询服务**, or from the console:
 
-#### 中国广电自动查询
+```js
+window.KanoOperatorInfo.setBroadcastApiUrl('http://<service-host>:8000/traffic?details=1');
+window.KanoOperatorInfo.queryBroadcastApi(true);
+```
 
-中国广电 `10099` 的短信菜单在当前实卡上会返回，但继续回复 `1` 或 `2` 会被官方判定为无效指令，因此插件已停用这个入口。插件载入后会直接轮询 F50 短信列表，并自动解码 `10099` 的 Base64/Unicode 官方回执；关闭运营商面板不会停止后台读取。这条路径运行在 F50 的 custom head 插件中，不依赖 Mac 常驻服务，也无需配置或手动触发。
+Pass an empty string to disable the service. Never commit captured cURL, `config.json` or admin tokens.
 
-若需要官方小程序 API 的完整资源明细，仓库另行提供可选的 [10099-Tracker 服务](10099-Tracker/README.md)。F50 固件没有 Python、Node 或 Docker，不能直接运行该上游服务；它需要部署在具备 Python 或 Docker 的可信设备上，并且首次仍必须提供中国广电小程序的短期动态授权请求：
+| Endpoint | Purpose |
+| --- | --- |
+| `/health` | Service, auto-query, cache and authorization state |
+| `/project-version` | Read-only cache proxy for WebOS version and GitHub stars |
+| `/traffic` / `/traffic?details=1` | Cached traffic summary, optionally with per-resource details |
+| `/traffic?details=1&refresh=1` | Force an immediate refresh |
+| `/api/config`, `/api/extract-curl` | Masked config state and cURL submission (require `X-Admin-Token`) |
 
-1. 进入 `10099-Tracker`，运行 `./run-native.sh`；装有 Docker 时也可运行 `docker compose up -d --build`。
-2. 打开 `http://127.0.0.1:8000/`，输入首次启动生成的管理令牌，粘贴中国广电小程序 `qryUserRes` 请求的完整 cURL。
-3. 仅首次使用或登录态失效时，需在配置页粘贴一次完整 cURL；这是官方小程序的动态授权，无法仅凭手机号生成。
-4. 服务默认每 15 分钟后台查询并持久化最近成功结果。要接入插件，打开 **运营商信息 → 查询设置 → 广电查询服务**，保存 `http://<服务主机>:8000/traffic?details=1`；插件每 5 分钟读取已配置的服务，并优先通过 UFI-TOOLS 同源转发。原有 `setBroadcastApiUrl` 接口仍保留。
+Configuration is read from `APP_PORT`, `TRAFFIC_REFRESH_SECONDS` (default 900) and `ADMIN_TOKEN`; see [10099-Tracker/README.md](10099-Tracker/README.md) for details.
 
-服务沿用了上游 MIT 许可的官方请求与流量解析逻辑，并额外隐藏配置回显、保护管理接口。不要把抓包得到的登录态直接写进插件或提交到仓库。
-
----
-
-## 📖 安装方式
-
-### 通过 UTools 页面导入（推荐）
-
-> ⚠️ **已知问题：直接导入 `.js` 文件会报错（100% 触发），请使用以下方式安装。**
-
-1. 打开 UTools 页面 `http://192.168.100.1:2333/`
-2. 点击顶部 **「插件功能」** → **「增加插件」**
-3. 先 **新建一个空文本插件**（不要直接导入 `.js` 文件）
-4. 点击刚创建的空插件，进入 **编辑模式**
-5. 将下载的 `.js` 文件内容 **全部复制粘贴** 进去，保存
-6. 刷新页面生效
-
-### 控制台注入（备用）
-
-1. 打开 UTools 页面，按 `F12` 进入开发者工具
-2. 切换到 **Console** 标签
-3. 粘贴 `.js` 全部内容，按 **回车**
-
----
-
-## 📁 项目结构
+## Project Structure
 
 ```
 UTools-Beautifier/
-├── Web重构_v26.18.1.js           # 控制台全面重构插件（最新）
-├── UTools-Beautifier-V1.0.1.js   # 插件收纳管理插件
-├── 电话与短信_V1.4.1.js          # 拨号盘 + 短信会话插件
-├── 运营商信息_V1.4.0.js         # SIM 识别 + 官方记录工作区
-├── 10099-Tracker/               # 中国广电官方流量本地代理
-├── CHANGELOG.md                  # 更新日志
-├── README.md                     # 本文件
-└── LICENSE                       # MIT License
+├── Web重构_v26.18.1.js           # Console rebuild plugin (current)
+├── UTools-Beautifier-V1.0.1.js   # Plugin organizer
+├── 电话与短信_V1.4.1.js          # Dialer + SMS threads
+├── 运营商信息_V1.4.0.js          # Carrier detection + official records
+├── 10099-Tracker/               # Optional local traffic proxy (Python / Docker)
+├── tests/                       # Node.js regression scripts
+├── CHANGELOG.md
+├── ROADMAP.md
+└── LICENSE
 ```
 
----
+## Testing
 
-## 📄 License
+The `tests/` directory contains standalone Node.js scripts (no `npm install` needed). They load a plugin source into a `vm` sandbox with a minimal DOM stub and assert on behavior and generated markup. Run a single file from the repository root:
 
-MIT — Copyright © 2026 LceAn
+```bash
+node tests/phone_sms.test.js
+node tests/operator_workspace.test.js
+node tests/operator_broadcast_auto.test.js
+node tests/webos_home_layout.test.js
+```
 
----
+Other files in the directory follow the same pattern and print an `... : ok` line on success. For the optional proxy, run its unit tests from its own folder:
 
-## 仓库结构
+```bash
+cd 10099-Tracker
+python3 -m unittest -v
+```
 
-- `CHANGELOG.md`
-- `LICENSE`
-- `README.md`
-- `UTools-Beautifier-V1.0.1.js`
-- `Web重构_v26.18.1.js`
-- `电话与短信_V1.4.1.js`
-- `运营商信息_V1.4.0.js`
-- `10099-Tracker/`（中国广电本地查询代理）
+## Documentation
 
-<!-- repo-readme-standard:v1 -->
-## 仓库维护信息
+- [CHANGELOG.md](CHANGELOG.md) — per-plugin release history
+- [ROADMAP.md](ROADMAP.md) — planned changes for each plugin
+- [10099-Tracker/README.md](10099-Tracker/README.md) — local proxy setup and API
 
-- 项目类型：产品/工具
-- 当前状态：近期维护
-- 可见性：public
-- 维护节奏：每月只选 1-2 个小更新
-- 相关仓库：无已确认的重复仓库关系；如需合并请先核对功能边界。
-- 维护边界：普通文档和代码更新可直接提交；归档、删除、历史重写或强制推送需单独确认。
+## License
 
----
-
-## 📄 文档
-
-- [CHANGELOG.md](CHANGELOG.md) — 各插件更新日志
-- [ROADMAP.md](ROADMAP.md) — 未来更新计划
+MIT — see [LICENSE](LICENSE).
