@@ -11,6 +11,12 @@ UTools-Beautifier turns the stock UFI-TOOLS management page of a ZTE F50 portabl
 
 ![UTools-Beautifier overview](https://github.com/user-attachments/assets/6f04bf82-1dac-4d17-b265-4170df5a1904)
 
+## Compare two diagnostic readings
+
+In the WebOS network diagnostics panel, choose **设为基准**, refresh the dashboard, then review changed, new and missing readings at the top. The baseline exists only in the current dialog. Clearing it or closing the dialog discards it.
+
+Use **导出 .md** for a Markdown report or **复制报告** for plain text. Both use the same filtered snapshot. The address section is hidden in reports, and recognizable addresses, phone numbers and long identifiers in other fields are masked. Review custom firmware text before sharing. The export works locally.
+
 ## Plugins
 
 All four plugins are released at the repository root and are imported through the UTools page.

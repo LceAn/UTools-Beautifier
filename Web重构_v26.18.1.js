@@ -4563,9 +4563,15 @@
       '.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-head,.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-section,.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-foot{border-color:rgba(32,36,43,.10)}' +
       '.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-title,.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-value{color:#202124}' +
       '.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-label,.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-sub,.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-updated{color:#667085}' +
+      '.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-foot{background:#fff}' +
+      '.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-updated{color:#465468}' +
+      '#' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-action[aria-pressed="true"]{border-color:#8ab4f8;color:#c2dbff;background:#203653}' +
+      '#' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-action:focus-visible{outline:2px solid #659fff;outline-offset:2px}' +
       '.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-section h3{color:#245caa}' +
       '.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-value.good{color:#19713c}.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-value.warn{color:#956400}.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-value.bad{color:#b42318}.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-value.empty{color:#7b8492}' +
       '.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-core,.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-tool,.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-action,.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-close{border-color:rgba(32,36,43,.14);background:rgba(32,36,43,.045);color:#202124}' +
+      '.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-action[aria-pressed="true"]{border-color:#658dcd;color:#17448c;background:#e7efff}' +
+      '.kn-theme-light #' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-action.primary{color:white;background:#245caa}' +
       '@media(max-width:980px){#' + DIALOG_ID + ' .kn-fc-direct-panel{overflow:visible}#' + DIALOG_ID + ' .kn-fc-direct-shell{height:auto;overflow:visible}#' + DIALOG_ID + ' .kn-fc-head{grid-template-columns:1fr}#' + DIALOG_ID + ' .kn-fc-body{grid-template-columns:1fr;overflow:visible}}' +
       '@media(max-width:720px){#' + NETWORK_DIAGNOSTICS_MODAL_ID + '{align-items:flex-start;padding:10px}#' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-panel{max-height:calc(100vh - 20px);border-radius:14px}#' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-head{padding:15px 14px}#' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-body{padding:0 14px 14px}#' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-grid{grid-template-columns:1fr}#' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-section.full{grid-column:auto}#' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-row{grid-template-columns:96px minmax(0,1fr)}#' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-foot{align-items:stretch;flex-direction:column;padding:12px 14px}#' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#' + NETWORK_DIAGNOSTICS_MODAL_ID + ' .kn-diag-action{width:100%}}';
     document.head.appendChild(style);
@@ -4706,7 +4712,17 @@
       return '<button type="button" class="kn-diag-tool" data-diag-native="' + index + '">' + knEsc(tool.label) + '</button>';
     }).join('') : '<span class="kn-diag-empty">当前固件未检测到原生测速或流量工具</span>';
     if (body) {
-      body.innerHTML = '<div class="kn-diag-grid">' + snapshot.sections.map(knDiagnosticsSectionHtml).join('') +
+      var comparison = '';
+      if (modal.__knBaseline) {
+        var changes = knDiagnosticsChanges(modal.__knBaseline, knDiagnosticsForSharing(snapshot));
+        comparison = '<section class="kn-diag-section full"><h3>与基准对比 · ' + knEsc(modal.__knBaseline.updated) +
+          ' · ' + changes.length + ' 项变化</h3><div class="kn-diag-rows">' +
+          (changes.length ? changes.map(function (row) {
+            return '<div class="kn-diag-row"><span class="kn-diag-label">' + knEsc(row[0]) +
+              '</span><span class="kn-diag-value">' + knEsc(row[1]) + ' → ' + knEsc(row[2]) + '</span></div>';
+          }).join('') : '<span class="kn-diag-empty">刷新后在这里查看变化</span>') + '</div></section>';
+      }
+      body.innerHTML = '<div class="kn-diag-grid">' + comparison + snapshot.sections.map(knDiagnosticsSectionHtml).join('') +
         '<section class="kn-diag-section full"><h3>CPU 核心明细</h3><div class="kn-diag-cores">' + cores + '</div></section>' +
         '<section class="kn-diag-section full"><h3>原生网络工具</h3><div class="kn-diag-tools">' + toolHtml + '</div></section></div>';
       Array.prototype.slice.call(body.querySelectorAll('[data-diag-native]')).forEach(function (btn) {
@@ -4727,30 +4743,112 @@
   }
 
   function knDiagnosticsMaskAddress(value) {
-    var text = clean(value || '');
-    text = text.replace(/\b(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}\b/g, '$1.x');
-    text = text.replace(/\b(?:[0-9a-f]{0,4}:){2,}[0-9a-f:]{0,}\b/ig, function (ip) {
-      var parts = ip.split(':').filter(Boolean);
-      return parts.slice(0, 2).join(':') + '::xxxx';
-    });
-    return text;
+    var text = clean(String(value == null ? '' : value));
+    // Free-form firmware fields can also contain addresses or identifiers.
+    return text.replace(/https?:\/\/\S+/gi, '[链接已隐藏]')
+      .replace(/\b(?:[a-f\d]{2}[:-]){5}[a-f\d]{2}\b/gi, '[MAC 已隐藏]')
+      .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, '[IPv4 已隐藏]')
+      .replace(/(?:[a-f\d]{0,4}:){2,}[a-f\d:]*(?:%[a-z\d_.-]+)?/gi, function (s) {
+        if (/^\d{1,2}:\d{2}:\d{2}$/.test(s)) return s;
+        return s.indexOf('::') >= 0 || s.split(':').length >= 4 ? '[IPv6 已隐藏]' : s;
+      })
+      .replace(/(?:\+?86[ -]?)?1[3-9]\d[ -]?\d{4}[ -]?\d{4,}|\d{11,}/g, '[号码已隐藏]');
   }
 
-  function knDiagnosticsReport() {
-    var snapshot = knDiagnosticsSnapshot();
-    var lines = ['F50 WebOS 网络诊断', '生成时间：' + new Date().toLocaleString(), '数据状态：' + snapshot.updated];
-    snapshot.sections.forEach(function (section) {
-      lines.push('', '[' + section.title + ']');
-      section.items.forEach(function (item) {
-        var value = /IP|地址|网关/.test(item[0]) ? knDiagnosticsMaskAddress(item[1]) : item[1];
-        lines.push(item[0] + '：' + value);
+  function knDiagnosticsForSharing(snapshot) {
+    return {
+      updated: knDiagnosticsMaskAddress(snapshot.updated),
+      sections: snapshot.sections.map(function (section) {
+        return {
+          title: knDiagnosticsMaskAddress(section.title),
+          items: section.items.map(function (item) {
+            return [knDiagnosticsMaskAddress(item[0]), section.title === '网络地址' ? '已隐藏' : knDiagnosticsMaskAddress(item[1])];
+          })
+        };
+      }),
+      cores: snapshot.cores.map(function (core) {
+        return { name: knDiagnosticsMaskAddress(core.name), detail: knDiagnosticsMaskAddress(core.detail) };
+      })
+    };
+  }
+
+  function knDiagnosticsGroups(snapshot) {
+    return snapshot.sections.concat([{
+      title: 'CPU 核心明细',
+      items: snapshot.cores.map(function (core) { return [core.name, core.detail]; })
+    }]);
+  }
+
+  function knDiagnosticsChanges(before, after) {
+    function index(snapshot) {
+      var fields = new Map();
+      knDiagnosticsGroups(snapshot).forEach(function (section) {
+        section.items.forEach(function (item) {
+          fields.set(JSON.stringify([section.title, item[0]]), { name: section.title + ' / ' + item[0], value: item[1] });
+        });
       });
+      return fields;
+    }
+    var previous = index(before), current = index(after), changes = [];
+    new Set(Array.from(previous.keys()).concat(Array.from(current.keys()))).forEach(function (key) {
+      var a = previous.get(key), b = current.get(key);
+      if (a && b && a.value === b.value) return;
+      changes.push([(a || b).name, a ? a.value : '—', b ? b.value : '—']);
     });
-    lines.push('', '[CPU 核心明细]');
-    if (snapshot.cores.length) snapshot.cores.forEach(function (core) { lines.push(core.name + '：' + core.detail); });
-    else lines.push('暂无 CPU 核心数据');
-    lines.push('', '隐私处理：未包含手机号、IMEI、IMSI、ICCID，IP 地址尾段已隐藏。');
+    return changes;
+  }
+
+  function knDiagnosticsBaseline() {
+    var modal = document.getElementById(NETWORK_DIAGNOSTICS_MODAL_ID);
+    return modal && modal.__knBaseline;
+  }
+
+  function knDiagnosticsReport(markdown) {
+    var snapshot = knDiagnosticsForSharing(knDiagnosticsSnapshot());
+    var baseline = knDiagnosticsBaseline();
+    function cell(value) {
+      if (!markdown) return value;
+      return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/([\\`*_\[\]|])/g, '\\$1');
+    }
+    var lines = [(markdown ? '# ' : '') + 'F50 WebOS 网络诊断', '',
+      '生成时间：' + new Date().toLocaleString(), '', '数据状态：' + cell(snapshot.updated)];
+    function group(title, headers, rows, empty) {
+      lines.push('', markdown ? '## ' + cell(title) : '[' + title + ']', '');
+      if (!rows.length) { lines.push(empty); return; }
+      if (markdown) {
+        lines.push('| ' + headers.join(' | ') + ' |', '| ' + headers.map(function () { return '---'; }).join(' | ') + ' |');
+      }
+      rows.forEach(function (row) {
+        lines.push(markdown ? '| ' + row.map(cell).join(' | ') + ' |' : row[0] + '：' + row.slice(1).join(' → '));
+      });
+    }
+    if (baseline) group('与基准对比 · ' + baseline.updated, ['指标', '基准', '当前'],
+      knDiagnosticsChanges(baseline, snapshot), '未发现变化');
+    knDiagnosticsGroups(snapshot).forEach(function (section) {
+      group(section.title, ['指标', '读数'], section.items, '暂无数据');
+    });
+    lines.push('', '网络地址已隐藏。分享前请核对其他自定义字段。');
     return lines.join('\n');
+  }
+
+  function knDiagnosticsMarkdown() { return knDiagnosticsReport(true); }
+
+  function knDiagnosticsDownload() {
+    var report = knDiagnosticsMarkdown(), url, a;
+    try {
+      url = URL.createObjectURL(new Blob([report], { type: 'text/markdown;charset=utf-8' }));
+      a = document.createElement('a');
+      a.href = url;
+      a.download = 'F50-' + new Date().toISOString().slice(0, 19).replace(/:/g, '-') + '.md';
+      document.body.appendChild(a);
+      a.click();
+    } catch (e) {
+      window.prompt('当前环境无法下载，请复制 Markdown', report);
+    } finally {
+      if (a && a.parentNode) a.parentNode.removeChild(a);
+      if (url) window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    }
   }
 
   function knDiagnosticsCopyReport() {
@@ -4798,12 +4896,19 @@
       modal = document.createElement('div');
       modal.id = NETWORK_DIAGNOSTICS_MODAL_ID;
       modal.tabIndex = -1;
-      modal.innerHTML = '<div class="kn-diag-panel" role="dialog" aria-modal="true" aria-labelledby="kn-diag-title"><header class="kn-diag-head"><div><div class="kn-diag-title" id="kn-diag-title">网络诊断</div><div class="kn-diag-sub">连接、信号、流量、地址与系统资源</div></div><button type="button" class="kn-diag-close" data-diag-close aria-label="关闭" title="关闭">×</button></header><div class="kn-diag-body" data-diag-body></div><footer class="kn-diag-foot"><span class="kn-diag-updated" data-diag-updated>尚未刷新</span><div class="kn-diag-actions"><button type="button" class="kn-diag-action" data-diag-copy><span aria-hidden="true">⧉</span> 复制报告</button><button type="button" class="kn-diag-action primary" data-diag-refresh><span aria-hidden="true">↻</span> 刷新状态</button></div></footer></div>';
+      modal.innerHTML = '<div class="kn-diag-panel" role="dialog" aria-modal="true" aria-labelledby="kn-diag-title"><header class="kn-diag-head"><div><div class="kn-diag-title" id="kn-diag-title">网络诊断</div><div class="kn-diag-sub">连接、信号、流量、地址与系统资源</div></div><button type="button" class="kn-diag-close" data-diag-close aria-label="关闭" title="关闭">×</button></header><div class="kn-diag-body" data-diag-body></div><footer class="kn-diag-foot"><span class="kn-diag-updated" data-diag-updated>尚未刷新</span><div class="kn-diag-actions"><button type="button" class="kn-diag-action" data-diag-baseline aria-pressed="false">设为基准</button><button type="button" class="kn-diag-action" data-diag-download>导出 .md</button><button type="button" class="kn-diag-action" data-diag-copy><span aria-hidden="true">⧉</span> 复制报告</button><button type="button" class="kn-diag-action primary" data-diag-refresh><span aria-hidden="true">↻</span> 刷新状态</button></div></footer></div>';
       modal.addEventListener('click', function (e) { if (e.target === modal) closeNetworkDiagnostics(); });
       modal.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeNetworkDiagnostics(); });
       document.body.appendChild(modal);
       modal.querySelector('[data-diag-close]').onclick = closeNetworkDiagnostics;
       modal.querySelector('[data-diag-copy]').onclick = knDiagnosticsCopyReport;
+      modal.querySelector('[data-diag-download]').onclick = knDiagnosticsDownload;
+      modal.querySelector('[data-diag-baseline]').onclick = function () {
+        modal.__knBaseline = modal.__knBaseline ? null : knDiagnosticsForSharing(knDiagnosticsSnapshot());
+        this.textContent = modal.__knBaseline ? '清除基准' : '设为基准';
+        this.setAttribute('aria-pressed', String(!!modal.__knBaseline));
+        knDiagnosticsRender();
+      };
       modal.querySelector('[data-diag-refresh]').onclick = knDiagnosticsRefresh;
     }
     knDiagnosticsRender();
