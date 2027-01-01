@@ -26,7 +26,7 @@ All four plugins are released at the repository root and are imported through th
 | `Web重构_v26.18.1.js` | 26.18.1 | Rebuilds the console UI with grouped navigation, a home dashboard, themes, wallpaper and a settings center. |
 | `UTools-Beautifier-V1.0.1.js` | 1.0.1 | Organizer only: moves native plugin buttons into a toolbox drawer or hides them. |
 | `电话与短信_V1.4.1.js` | 1.4.1 | Adds a dialer and an SMS conversation panel to the console. |
-| `运营商信息_V1.4.0.js` | 1.4.0 | Identifies the SIM carrier, shows SIM/network status and helps query official balance and data records. |
+| `运营商信息_V1.5.0.js` | 1.5.0 | Separates device traffic from carrier allowances and compares usage and bills by month. |
 
 ## Features
 
@@ -36,8 +36,8 @@ All four plugins are released at the repository root and are imported through th
 - **Settings center and diagnostics** — unified settings with category search, native message-forwarding configuration, plugin management, compatibility switches, a network diagnostic summary with a redacted report, and an about page that checks the latest WebOS source and stars through the same-origin proxy.
 - **Plugin organizer (`UTools-Beautifier`)** — three zones per button (visible on home, in the toolbox drawer, fully hidden); it wraps `appendChild` on the plugin container so newly added plugin buttons are routed automatically, and closes its own dialogs when another modal opens.
 - **Phone and SMS (`电话与短信`)** — adaptive keypad, call answer/hang-up, two-pane SMS threads on desktop and list/conversation switching on mobile; new messages, per-thread in-memory drafts, character count and validation; silent refresh every 15 seconds that reuses DOM nodes so reading position is kept.
-- **Carrier info (`运营商信息`)** — local detection of China Mobile, Unicom, Telecom and China Broadnet (CMCC / CUCC / CTCC / CBN), SIM and network overview, official SMS queries (`10086`, `10010`, `10001`), and a three-tab workspace (usage overview, official replies, query settings) with searchable replies and masked verification codes.
-- **China Broadnet (10099) support** — the plugin polls the F50 SMS list for `10099` messages, decodes Base64/Unicode official replies and keeps polling every minute while the panel is open; it does not store gateway login state.
+- **Carrier info (`运营商信息`)**: detects China Mobile, Unicom, Telecom and Broadnet and separates overview, monthly history, replies and settings. SMS queries to `10086`, `10010` and `10001` require confirmation. Only a matching reply counts as success.
+- **China Broadnet (10099)**: reads official SMS from the device without sending messages or trying unsupported menu commands. API requests only run when a service is configured. The plugin does not store mini-program login credentials.
 
 ## Quick Start
 
@@ -71,7 +71,14 @@ All four plugins are released at the repository root and are imported through th
 | `Web重构_v26.18.1.js` | Header navigation and home dashboard | Exposes `window.KanoWebOS` (`openSettingsDialog`, `openNetworkDiagnostics`, `switchGroup`, `exportConfig`, `applyAppearance`, `openToolboxDrawer`, `openPhoneSms`, `destroy`, among others). Saving a plugin reads it back to verify the write. |
 | `UTools-Beautifier-V1.0.1.js` | "扩展工具" section in the function list: 收纳箱 (drawer) and 收纳设置 (settings) | Drawer holds secondary buttons; settings hosts the three-zone routing board and an about/update tab. No visual restyling. |
 | `电话与短信_V1.4.1.js` | Toolbar button or `window.KanoPhoneSMS.open()` | Public API: `open`, `close`, `dial`, `hangup`, `answer`, `refreshStatus`, `readSmsList`, `sendSms`. |
-| `运营商信息_V1.4.0.js` | Home card "运营商信息" or `window.KanoOperatorInfo.open()` | Public API also includes `refresh`, `readReplies`, `sendQuery`, `queryBroadcastApi`, `setBroadcastApiUrl`, `getBroadcastApiUrl`, `detectOperator`, `parseCarrierSms`, `destroy`. |
+| `运营商信息_V1.5.0.js` | Home card "运营商信息" or `window.KanoOperatorInfo.open()` | Public API also includes `refresh`, `readReplies`, `sendQuery`, `queryBroadcastApi`, `setBroadcastApiUrl`, `getBroadcastApiUrl`, `detectOperator`, `parseCarrierSms`, `destroy`. |
+
+### Reading carrier usage and bills
+
+- **用量概览 (Overview)** reuses the WebOS dashboard's monthly and daily counters, current rates and radio readings when available. Device bytes are not carrier deductions, and current rates are not a speed test. Plan and add-on balances are separate. Previous-month or day-old results are marked as historical.
+- **月度记录 (Monthly history)** uses the carrier's “as of” date when available, and the billing period for bills. Comparisons use the last explicit usage reading of the same resource in each month, which need not be the month-end total. Alerts are never added together. An exhausted pack is not zero usage. Charges and amounts due are separate.
+- **官方回执 (Replies)** supports date, keyword and category filters. Open a source message beside a value and return to the previous view. Verification message bodies are excluded from display, search and statistics.
+- **Sync** initially reads up to 500 recent device messages, filtering by sender before decoding. While the console page is running, the plugin checks the latest 24 messages every minute and reconciles the full window on changes, every five minutes and on manual refresh. Refresh does not send SMS. History depends on messages retained on the F50 and is not a separate archive.
 
 ### Optional: 10099-Tracker local service
 
@@ -111,7 +118,7 @@ UTools-Beautifier/
 ├── Web重构_v26.18.1.js           # Console rebuild plugin (current)
 ├── UTools-Beautifier-V1.0.1.js   # Plugin organizer
 ├── 电话与短信_V1.4.1.js          # Dialer + SMS threads
-├── 运营商信息_V1.4.0.js          # Carrier detection + official records
+├── 运营商信息_V1.5.0.js          # Carrier records and monthly comparisons
 ├── 10099-Tracker/               # Optional local traffic proxy (Python / Docker)
 ├── tests/                       # Node.js regression scripts
 ├── CHANGELOG.md

@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(path.join(__dirname, '..', '运营商信息_V1.4.0.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '..', '运营商信息_V1.5.0.js'), 'utf8');
 new vm.Script(source);
 
 class Node {
@@ -33,7 +33,11 @@ function harness() {
     document: { getElementById: id => elements.get(id) || null, querySelector: () => null, querySelectorAll: () => [], createElement: () => new Node() },
     localStorage: { getItem: key => storage.get(key) || null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) },
     getUFIData: async () => env.native,
-    getSmsInfo: async () => { env.smsReads++; return env.smsImpl ? env.smsImpl() : env.smsResult; },
+    getSmsInfo: async (page, size) => {
+      env.smsReads++;
+      (env.sizes ||= []).push(size);
+      return env.smsImpl ? env.smsImpl(page, size) : env.smsResult;
+    },
     sendSms_UFI: async payload => { env.posts.push(payload); return { result: 'success' }; },
     fetch: async url => {
       env.requests.push(String(url));
@@ -49,11 +53,170 @@ function harness() {
   vm.createContext(sandbox);
   const end = source.indexOf('  try {\n    if (window.KanoOperatorInfo');
   assert.ok(end > 0);
-  vm.runInContext(source.slice(0, end) + 'window.testApi = { state, readSnapshot, normalizeConnection, normalizeRoaming, normalizeNetworkType, normalizeSimState, parseCarrierSms, parseReplies, parseResultDate, getResultFreshness, normalizeReplies, normalizeSendResponse, readReplies, queryBroadcastApi, normalizeBroadcastApiResult, syncEffectiveParsed, changeProvider, normalizeBroadcastApiUrl, getFilteredReplies, renderReplies, sendQuery, close }; }());', sandbox);
-  return { api: sandbox.window.testApi, env, elements, storage, intervals };
+  vm.runInContext(source.slice(0, end) + 'window.testApi = { state, readSnapshot, normalizeConnection, normalizeRoaming, normalizeNetworkType, normalizeSimState, parseCarrierSms, parseReplies, parseResultDate, getResultFreshness, normalizeReplies, normalizeSendResponse, readReplies, queryBroadcastApi, normalizeBroadcastApiResult, syncEffectiveParsed, changeProvider, normalizeBroadcastApiUrl, getFilteredReplies, renderReplies, sendQuery, close, refresh, classifyReplyCategory, inspectReply, dataInMB, trafficMarkup, renderParsed, withDeadline, showReplySource, leaveSource, destroy, startAutoReplyPolling, comparisonGroups, renderComparison, buildModal }; }());', sandbox);
+  return { api: sandbox.window.testApi, env, elements, storage, intervals, sandbox };
+}
+
+async function monthlyRecords() {
+  const { api, elements } = harness();
+  const messages = [
+    reply(10, '【套餐提醒】截至2026年12月31日23时59分，您的套餐流量现已使用32GB30MB，剩余8GB。套外资费5元/G。', '2027-01-01 00:01'),
+    reply(11, '【加油包提醒】截至2026年12月31日23时59分，流量加油包于2026年12月31日已经用尽。', '2027-01-01 00:01'),
+    reply(12, '【话费账单】您2026年11月共消费36.50元，其中套餐及固定费10元，实际应付0.00元。', '2026-12-15 01:00'),
+    reply(13, '截至2026年12月05日10时00分，套餐流量已用2GB，剩余38GB', '2027-01-02 10:01'),
+    reply(14, '【反诈提醒】请勿随意办理业务或变更套餐。', '2027-01-01 08:00'),
+    reply(15, '【活动提醒】成功参与赠送50GB流量包，含国内流量50GB。', '2027-01-01 09:00'),
+    reply(16, '加油包已使用2GB，剩余4GB', '2026-12-01 10:00'),
+  ];
+  const result = api.parseReplies(messages);
+  assert.deepEqual(Array.from(result.months, m => m.key), ['2026-12', '2026-11']);
+  assert.deepEqual(Array.from(result.resources, r => [r.dataScope, r.dataRemaining, r.source.id]), [
+    ['套餐流量', '8GB', '10'], ['加油包', '0 MB', '11'],
+  ]);
+  const plan = result.resources[0];
+  assert.equal(plan.dataTotal, '', 'used is not the total');
+  assert.equal(plan.dataUsed, '32GB 30MB');
+  assert.equal(api.dataInMB(plan.dataUsed), 32798);
+  assert.match(api.trafficMarkup(plan), /<progress/);
+  assert.doesNotMatch(api.trafficMarkup(result.resources[1]), /<progress/);
+  assert.equal(result.bill.due, '0.00 元');
+  assert.equal(result.bill.charge, '36.50 元');
+  assert.equal(result.bill.month, '2026-11');
+  const history = api.parseReplies([...messages,
+    reply(17, '加油包已使用139MB，剩余1GB', '2026-11-08 11:12'),
+    reply(18, '加油包已用尽', '2026-11-12 11:13'),
+    reply(19, '【话费账单】您2026年10月共消费23元，实际应付6.5元。', '2026-11-04 14:00'),
+    reply(20, '【话费账单】您2026年10月共消费24元，实际应付6元。', '2026-11-03 14:00'),
+  ]);
+  const groups = api.comparisonGroups(history.months);
+  assert.equal(groups.has('套餐流量'), false, 'a single month cannot form a comparison');
+  assert.deepEqual(Array.from(groups.get('账单'), row => [row.key, row.value, row.due]), [
+    ['2026-11', '36.50 元', '0.00 元'], ['2026-10', '23 元', '6.5 元'],
+  ]);
+  assert.deepEqual(Array.from(groups.get('加油包'), row => [row.label, row.amount]), [
+    ['2026-12-01', 2048], ['2026-11-08', 139],
+  ], 'the comparison takes the last explicit usage, not zero or an accumulated sum');
+  for (const id of ['ko-comparison', 'ko-compare-type', 'ko-trend-data']) elements.set(id, new Node());
+  api.renderComparison(history.months, history.months[0]);
+  assert.match(elements.get('ko-trend-data').innerHTML, /2026-12-01/);
+  api.state.comparison = '账单';
+  api.renderComparison(history.months, history.months[1]);
+  assert.match(elements.get('ko-trend-data').innerHTML, /实际应付/);
+  assert.match(elements.get('ko-trend-data').innerHTML, /data-operator-source="19"/);
+  assert.equal(result.balance, undefined);
+  assert.equal(api.classifyReplyCategory(messages[2]), 'bill');
+  assert.equal(api.classifyReplyCategory(messages[4]), 'notice');
+  assert.equal(api.classifyReplyCategory(messages[5]), 'notice');
+  assert.equal(api.getResultFreshness(result, 'dataRemaining', new Date(2027, 0, 1, 0, 5)).stale, true);
+  assert.equal(api.getResultFreshness(result, 'dataRemaining', new Date(2026, 11, 31, 23, 59)).stale, false);
+  assert.equal(api.getResultFreshness(result, 'dataRemaining', new Date(2025, 0, 1)).stale, true);
+  assert.equal(api.parseCarrierSms('流量剩余不足2GB，请注意').dataRemaining, '');
+  assert.equal(api.parseCarrierSms('套餐流量已用3GB，余额不足10元').balance, '');
+  assert.equal(api.parseCarrierSms('如加油包用尽，将按套外计费').dataRemaining, '');
+  const mixed = reply(22, '通用流量已用1GB，剩余2GB；定向流量已用100MB，剩余900MB；实时余额为5.50元，语音剩余60分钟，短信剩余30条。');
+  const details = api.inspectReply(mixed);
+  assert.equal(details.parsed.resources.length, 2);
+  assert.equal(details.parsed.resources[1].dataUsed, '100MB');
+  assert.equal(details.parsed.resources[0].dataRemaining, '2GB');
+  const scoped = api.parseCarrierSms('剩余通用流量5GB，剩余定向流量9GB，已用套餐流量3GB。');
+  assert.deepEqual(Array.from(scoped.resources, row => [row.dataScope, row.dataRemaining || row.dataUsed]),
+    [['通用流量', '5GB'], ['定向流量', '9GB'], ['套餐流量', '3GB']]);
+  assert.equal(details.parsed.voiceRemaining, '60 分钟');
+  assert.equal(details.parsed.smsRemaining, '30 条');
+  api.state.replies = [...messages, mixed];
+  api.state.smsParsed = api.state.parsed = result;
+  api.state.visible = true;
+  const left = new Node(), right = new Node();
+  elements.set('kano-operator-parsed', left);
+  elements.set('kano-operator-plan', right);
+  api.renderParsed();
+  assert.match(left.innerHTML, /套餐流量/);
+  assert.match(left.innerHTML, /加油包/);
+  assert.match(right.innerHTML, /应付 0.00 元/);
+  assert.doesNotMatch(right.innerHTML, /语音余量|短信余量/);
+  api.state.replyFilter = 'balance';
+  api.state.replySearch = '5.50';
+  assert.equal(api.getFilteredReplies()[0], mixed);
+  api.showReplySource('11');
+  assert.deepEqual(Array.from(api.getFilteredReplies(), r => r.id), ['11']);
+  api.leaveSource(true);
+  assert.equal(api.state.tab, 'overview');
+  assert.equal(api.getFilteredReplies()[0], mixed);
+}
+
+async function backgroundSync() {
+  const { api, env, sandbox, elements, intervals } = harness();
+  let release;
+  sandbox.window.UFI_DATA = { network_provider: '中国广电', token: 'not-part-of-snapshot', network_type: '5G' };
+  sandbox.getUFIData = () => { throw new Error('redundant native call'); };
+  const item = message(1, '10099', '流量剩余4GB');
+  const ignored = { number: '10001', get content() { throw new Error('unrelated SMS must not be decoded'); } };
+  env.smsResult = { messages: [ignored, item] };
+  env.fetchImpl = () => new Promise(resolve => { release = resolve; });
+  const pending = api.refresh(false);
+  assert.equal(api.state.provider, 'broadcast');
+  assert.equal(api.state.snapshot.token, undefined);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(api.state.smsParsed.dataRemaining, '4GB', 'SMS should not wait for a slow device snapshot');
+  release({ signalbar: 0, network_provider: '中国广电' });
+  await pending;
+  const previous = api.state.replies;
+  const original = api.state.smsParsed;
+  const box = new Node();
+  elements.set('kano-operator-replies', box);
+  await api.readReplies(false, true);
+  assert.deepEqual(env.sizes, [500, 24]);
+  assert.equal(api.state.replies, previous);
+  assert.equal(api.state.smsParsed, original);
+  assert.equal(box.children.length, 0, 'closed panel must not render the inbox');
+  env.smsResult.messages.unshift(message(2, '10099', '流量剩余3GB'));
+  await api.readReplies(false, true);
+  assert.deepEqual(env.sizes, [500, 24, 24, 500]);
+  assert.equal(api.state.replies[1], previous[0]);
+  assert.equal(api.state.parsed.dataRemaining, '3GB');
+  api.state.fullReadMs -= 310000;
+  await api.readReplies(false, true);
+  assert.equal(env.sizes.at(-1), 500);
+  await assert.rejects(api.withDeadline(new Promise(() => {}), 5, 'timeout'), /timeout/);
+  sandbox.getSmsInfo = () => Promise.reject(new Error('短信同步超时'));
+  await api.readReplies(false);
+  assert.equal(api.state.parsed.dataRemaining, '3GB');
+  assert.equal(api.state.statusType, 'error');
+  api.startAutoReplyPolling();
+  assert.equal(intervals.size, 1);
+  api.destroy();
+  api.startAutoReplyPolling();
+  assert.equal(intervals.size, 0);
+}
+
+function checkModal() {
+  const { api, sandbox } = harness();
+  const modal = new Node();
+  const fields = new Map();
+  sandbox.document.createElement = () => modal;
+  sandbox.document.body = { appendChild(element) { assert.equal(element, modal); } };
+  modal.addEventListener = () => {};
+  modal.querySelector = selector => {
+    const attribute = selector.startsWith('#') ? 'id' : 'class';
+    const target = selector.slice(1);
+    assert.ok(modal.innerHTML.includes(attribute + '="' + target + '"'), 'missing modal control ' + selector);
+    if (!fields.has(selector)) fields.set(selector, new Node());
+    return fields.get(selector);
+  };
+  api.buildModal();
+  for (const tab of ['overview', 'months', 'replies', 'settings']) {
+    assert.ok(modal.innerHTML.includes('data-operator-tab="' + tab + '"'));
+    assert.ok(modal.innerHTML.includes('data-operator-page="' + tab + '"'));
+  }
+  assert.ok(modal.innerHTML.includes('id="kano-operator-status"'));
+  assert.equal(typeof fields.get('#ko-compare-type').onchange, 'function');
+  assert.equal(typeof fields.get('#kano-operator-api-form').onsubmit, 'function');
 }
 
 async function main() {
+  checkModal();
+  await monthlyRecords();
+  await backgroundSync();
   const { api, env, elements, storage, intervals } = harness();
   assert.equal(api.parseCarrierSms('您的余额已不足15元，请及时充值。').balance, '');
   assert.equal(api.parseCarrierSms('【话费账单】尊敬的19212345678客户，2026年9月共消费28元').balance, '');
@@ -156,6 +319,9 @@ async function main() {
   assert.equal(env.posts.length, 1);
   const poll = [...intervals.values()].find(timer => timer.ms === 7000);
   assert.ok(poll);
+  env.smsResult.messages.unshift(message(7, '10086', '验证码 A7zx35，请勿泄露'), message(8, '10086', '流量剩余1GB'));
+  await poll.fn();
+  assert.ok(api.state.pollTimer, 'verification and traffic messages cannot complete a balance query');
   env.smsResult.messages.unshift(message(6, '10086', '您发送的指令有误或不存在'));
   await poll.fn();
   assert.equal(api.state.pollTimer, null);
