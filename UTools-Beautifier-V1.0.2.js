@@ -3,7 +3,7 @@
     // ==========================================
     // 0. 核心版本定义与热重载卫士
     // ==========================================
-    const CURRENT_VERSION = "V1.0.1-no-beauty"; // 去除界面美化功能，保留收纳功能
+    const CURRENT_VERSION = 'v1.0.2';
     
     // 防重复挂载：清理旧的 DOM，方便直接修改代码后生效
     const oldToolbox = document.getElementById('collapse_toolbox');
@@ -226,34 +226,45 @@
     window.knCloseDrawerModal = () => { const m = document.getElementById('KanoDrawerModal'); if (m) m.style.display = 'none'; };
 
 
-    // GitHub 自动检查更新 API (已修复语法隔离)
+    // Release 标签对应整个合集；收纳插件的版本只来自自己的附件。
+    const organizerAsset = (release) => (release.assets || [])
+        .map(asset => /^F50-Organizer-v(\d+\.\d+\.\d+)\.txt$/.exec(asset.name))
+        .filter(Boolean)
+        .map(match => match[1])
+        .sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))[0];
+
     window.knCheckUpdate = async () => {
         const btn = document.getElementById('kn-update-btn');
         const info = document.getElementById('kn-update-info');
-        
-        btn.textContent = '🔄 正在连接 Github...';
-        btn.style.opacity = '0.6';
-        btn.style.pointerEvents = 'none';
-        info.innerHTML = '';
+        if (btn.disabled) return;
+        const label = btn.textContent;
+        btn.textContent = '正在连接 GitHub...';
+        btn.disabled = true;
+        info.textContent = '';
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
 
         try {
-            const response = await fetch('https://api.github.com/repos/LceAn/UTools-Beautifier/releases/latest');
+            const response = await fetch('https://api.github.com/repos/LceAn/UTools-Beautifier/releases/latest', { signal: controller.signal });
             if (!response.ok) throw new Error('Release 未找到或网络异常');
-            
-            const data = await response.json();
-            const latestVersion = data.tag_name;
-            
-            if (latestVersion && latestVersion.toUpperCase() !== CURRENT_VERSION.toUpperCase()) {
-                info.innerHTML = '<span style="color: #86efac; font-weight:bold;">🎉 发现新版本 ' + latestVersion + '！</span> <a href="' + data.html_url + '" target="_blank" style="color: #87ceeb; text-decoration: underline; margin-left: 8px;">点击前往下载</a>';
+            const version = organizerAsset(await response.json());
+            if (!version) {
+                info.textContent = '本次发布未包含收纳插件。';
+            } else if (version.localeCompare(CURRENT_VERSION.slice(1), 'en', { numeric: true }) > 0) {
+                const link = document.createElement('a');
+                link.href = 'https://github.com/LceAn/UTools-Beautifier/releases/latest/download/F50-Organizer-v' + version + '.txt';
+                link.textContent = '下载收纳插件 v' + version;
+                link.style.color = '#87ceeb';
+                info.appendChild(link);
             } else {
-                info.innerHTML = '<span style="color: #aaa;">✅ 当前已是最新版本 (' + CURRENT_VERSION + ')</span>';
+                info.textContent = '收纳插件已是最新版本 (' + CURRENT_VERSION + ')';
             }
         } catch (error) {
-            info.innerHTML = '<span style="color: #ff6b6b;">⚠️ 检查失败。可能仓库尚未发布 Release，请前往 Github 查看。</span>';
+            info.textContent = '暂时无法检查收纳插件版本，请稍后重试。';
         } finally {
-            btn.textContent = '🔄 检查更新';
-            btn.style.opacity = '1';
-            btn.style.pointerEvents = 'auto';
+            clearTimeout(timer);
+            btn.textContent = label;
+            btn.disabled = false;
         }
     };
 
@@ -414,7 +425,7 @@
                     
                     <div style="margin-top: 25px; text-align: center;">
                         <button id="kn-update-btn" onclick="window.knCheckUpdate()" class="" style="background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05)); color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 8px 30px; font-size: 13px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: all 0.3s;">🔄 检查更新</button>
-                        <div id="kn-update-info" style="margin-top: 12px; font-size: 12px; min-height: 18px; color: #ccc;"></div>
+                        <div id="kn-update-info" role="status" style="margin-top: 12px; font-size: 12px; min-height: 18px; color: #ccc;"></div>
                     </div>
                 </div>
             </div>
