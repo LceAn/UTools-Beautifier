@@ -4,20 +4,20 @@
 
 A dashboard for the **ZTE F50** UFI-TOOLS console. See live speeds, signal quality and system load together, or keep the stock interface and add calls, SMS or carrier usage on their own. The plugins use Chinese labels.
 
-**New here?** [Download WebOS](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/F50-WebOS-v26.19.0.txt) and follow the three steps below. For the original UI with fewer buttons, choose Organizer instead.
+**New here?** [Download WebOS](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.1/F50-WebOS-v26.19.1.txt) and follow the three steps below. For the original UI with fewer buttons, choose Organizer instead.
 
 ## Downloads
 
-[Bundle v1.5.0 · ZIP](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/UTools-Beautifier-v1.5.0.zip) · [SHA-256 checksums](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/SHA256SUMS.txt) · [Release notes](https://github.com/LceAn/UTools-Beautifier/releases/tag/v1.5.0)
+[Bundle v1.5.1 · ZIP](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.1/UTools-Beautifier-v1.5.1.zip) · [SHA-256 checksums](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.1/SHA256SUMS.txt) · [Release notes](https://github.com/LceAn/UTools-Beautifier/releases/tag/v1.5.1)
 
 | Plugin | What you get | Download | Source |
 | --- | --- | --- | --- |
-| **WebOS** | Dashboard, navigation, wallpaper, message forwarding, plugin manager and diagnostics | [26.19.0 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/F50-WebOS-v26.19.0.txt) | [JS](Web重构_v26.19.0.js) |
-| **Carrier info** | Device traffic, plan allowances, monthly bills and the SMS behind each reading | [1.5.1 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/F50-Operator-v1.5.1.txt) | [JS](运营商信息_V1.5.1.js) |
-| **Phone & SMS** | Dialer, incoming calls, conversations, drafts and new messages | [1.4.1 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/F50-Phone-SMS-v1.4.1.txt) | [JS](电话与短信_V1.4.1.js) |
-| **Organizer** | Keep the stock console and sort plugin buttons into home, drawer or hidden | [1.0.2 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/F50-Organizer-v1.0.2.txt) | [JS](UTools-Beautifier-V1.0.2.js) |
+| **WebOS** | Dashboard, navigation, wallpaper, message forwarding, plugin manager and diagnostics | [26.19.1 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.1/F50-WebOS-v26.19.1.txt) | [JS](Web重构_v26.19.1.js) |
+| **Carrier info** | Device traffic, plan allowances, monthly bills and the SMS behind each reading | [1.5.1 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.1/F50-Operator-v1.5.1.txt) | [JS](运营商信息_V1.5.1.js) |
+| **Phone & SMS** | Dialer, incoming calls, conversations, drafts and new messages | [1.4.1 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.1/F50-Phone-SMS-v1.4.1.txt) | [JS](电话与短信_V1.4.1.js) |
+| **Organizer** | Keep the stock console and sort plugin buttons into home, drawer or hidden | [1.0.2 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.1/F50-Organizer-v1.0.2.txt) | [JS](UTools-Beautifier-V1.0.2.js) |
 
-`v1.5.0` identifies the bundle. Each plugin has its own version and works independently. Each TXT is byte-for-byte identical to the corresponding JS source. Unzip the bundle first; do not import the ZIP as a plugin.
+`v1.5.1` identifies the bundle. Each plugin has its own version and works independently. Each TXT is byte-for-byte identical to the corresponding JS source. Extract the ZIP: individual TXT files are in `plugins/` and their JS sources are at the root.
 
 ## Install or update
 
@@ -29,13 +29,13 @@ For F50 firmware with the UFI-TOOLS 4.x plugin menu. The device used for testing
 
 **Already running WebOS?** Open **界面设置 → 插件管理**, wait for the plugin count, then export a backup. Select the existing entry, replace its entire source and choose **保存插件**. Wait for readback verification and reload. Use **导入插件文件** for new plugins only: importing again adds a second entry.
 
-> If verification fails, keep a copy of your edits and reload the plugin list to check the version actually stored. Never submit an incomplete list or a count of `?`. To roll back, restore the old source in the same entry. Do not enable two versions together.
+> WebOS 26.19.1 stops writes if the device returns an empty or incomplete list. Copy any unsaved edits, then choose **重新读取插件列表** to reload. On older versions, never submit an unexpected zero count or a `?`. To roll back, restore the old source in the same entry. Do not enable two versions together.
 
 ## WebOS settings and diagnostics
 
 ![WebOS in dark mode with theme, appearance, title colors, header and wallpaper controls](docs/images/webos-settings.jpg)
 
-*WebOS 26.19.0 on desktop. Both screenshots use demo data.*
+*WebOS 26.19.1 on desktop. Both screenshots use demo data.*
 
 - **Navigation (导航与页面):** Reorder modules across groups. Search settings by category or switch sections from the dropdown on small screens.
 - **Appearance (外观与背景):** Set the theme, accent color, text size and header opacity. Enable the background image to see options for the selected wallpaper source.

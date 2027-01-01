@@ -4,20 +4,20 @@
 
 把中兴 **ZTE F50** 的 UFI-TOOLS 控制台改成一页看清网速、信号和设备负载的仪表盘。四个插件可独立安装，保留原界面也能单独使用电话、短信和运营商查询。
 
-**第一次安装？** [下载 WebOS 控制台](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/F50-WebOS-v26.19.0.txt)，然后按下方三步安装。只想整理原来的按钮，请选「插件收纳」。
+**第一次安装？** [下载 WebOS 控制台](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.1/F50-WebOS-v26.19.1.txt)，然后按下方三步安装。只想整理原来的按钮，请选「插件收纳」。
 
 ## 下载
 
-[合集 v1.5.0 · ZIP](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/UTools-Beautifier-v1.5.0.zip) · [SHA-256 校验清单](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/SHA256SUMS.txt) · [发布说明](https://github.com/LceAn/UTools-Beautifier/releases/tag/v1.5.0)
+[合集 v1.5.1 · ZIP](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.1/UTools-Beautifier-v1.5.1.zip) · [SHA-256 校验清单](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.1/SHA256SUMS.txt) · [发布说明](https://github.com/LceAn/UTools-Beautifier/releases/tag/v1.5.1)
 
 | 插件 | 适合你的场景 | 下载 | 源码 |
 | --- | --- | --- | --- |
-| **WebOS 控制台** | 首页仪表盘、分组导航、壁纸、消息转发、插件管理、网络诊断 | [26.19.0 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/F50-WebOS-v26.19.0.txt) | [JS](Web重构_v26.19.0.js) |
-| **运营商信息** | 区分设备用量与套餐余量，按月查账单，回看官方短信 | [1.5.1 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/F50-Operator-v1.5.1.txt) | [JS](运营商信息_V1.5.1.js) |
-| **电话与短信** | 拨号、接听、会话、短信草稿和新消息 | [1.4.1 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/F50-Phone-SMS-v1.4.1.txt) | [JS](电话与短信_V1.4.1.js) |
-| **插件收纳** | 保留原界面，把扩展按钮分为主页、收纳箱和隐藏三组 | [1.0.2 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/F50-Organizer-v1.0.2.txt) | [JS](UTools-Beautifier-V1.0.2.js) |
+| **WebOS 控制台** | 首页仪表盘、分组导航、壁纸、消息转发、插件管理、网络诊断 | [26.19.1 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.1/F50-WebOS-v26.19.1.txt) | [JS](Web重构_v26.19.1.js) |
+| **运营商信息** | 区分设备用量与套餐余量，按月查账单，回看官方短信 | [1.5.1 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.1/F50-Operator-v1.5.1.txt) | [JS](运营商信息_V1.5.1.js) |
+| **电话与短信** | 拨号、接听、会话、短信草稿和新消息 | [1.4.1 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.1/F50-Phone-SMS-v1.4.1.txt) | [JS](电话与短信_V1.4.1.js) |
+| **插件收纳** | 保留原界面，把扩展按钮分为主页、收纳箱和隐藏三组 | [1.0.2 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.1/F50-Organizer-v1.0.2.txt) | [JS](UTools-Beautifier-V1.0.2.js) |
 
-`v1.5.0` 是合集版本号，各插件独立更新。每份 TXT 与对应 JS 的内容逐字节相同。ZIP 需要解压，不要把整个压缩包当成一个插件导入。
+`v1.5.1` 是合集版本号，各插件独立更新。每份 TXT 与对应 JS 的内容逐字节相同。ZIP 解压后，`plugins/` 目录里是可单独安装的 TXT，根目录保留对应源码。
 
 ## 安装与升级
 
@@ -29,13 +29,13 @@
 
 **已装 WebOS？** 打开 **界面设置 → 插件管理**，等插件数量显示后先导出备份。升级时选择原条目，完整替换源码并点 **保存插件**，等回读校验和页面刷新。只有首次添加其他插件才用「导入插件文件」。重复导入不会覆盖旧条目。
 
-> 保存提示未通过校验时，先备份编辑中的文本，再重新读取插件列表，核对设备上实际保存的版本。列表数量为 `?` 或未读完时不要提交。需要回退时，在原条目恢复备份中的旧源码，不要同时启用两个版本。
+> 如果设备返回空内容或列表不完整，WebOS 26.19.1 会暂停写入。先复制未保存的源码，再点「重新读取插件列表」。旧版若显示 `?` 或异常的 0 项，请勿提交。需要回退时，在原条目恢复备份中的旧源码，不要同时启用两个版本。
 
 ## WebOS 设置与诊断
 
 ![WebOS 深色设置中心：主题、视觉效果、渐变标题、顶栏和壁纸](docs/images/webos-settings.jpg)
 
-*WebOS 26.19.0，桌面预览。本文截图均使用演示数据。*
+*WebOS 26.19.1，桌面预览。本文截图均使用演示数据。*
 
 - **导航与页面**：调整首页和各组模块顺序。搜索可定位设置分类，窄屏通过顶部下拉框切换分类。
 - **外观与背景**：调整日夜模式、强调色、字号和顶栏透明度。打开「启用背景图」后选择壁纸来源，只有当前来源的选项会显示。
