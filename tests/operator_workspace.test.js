@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(path.join(__dirname, '..', '运营商信息_V1.5.0.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '..', '运营商信息_V1.5.1.js'), 'utf8');
 new vm.Script(source);
 
 class Node {
@@ -53,7 +53,7 @@ function harness() {
   vm.createContext(sandbox);
   const end = source.indexOf('  try {\n    if (window.KanoOperatorInfo');
   assert.ok(end > 0);
-  vm.runInContext(source.slice(0, end) + 'window.testApi = { state, readSnapshot, normalizeConnection, normalizeRoaming, normalizeNetworkType, normalizeSimState, parseCarrierSms, parseReplies, parseResultDate, getResultFreshness, normalizeReplies, normalizeSendResponse, readReplies, queryBroadcastApi, normalizeBroadcastApiResult, syncEffectiveParsed, changeProvider, normalizeBroadcastApiUrl, getFilteredReplies, renderReplies, sendQuery, close, refresh, classifyReplyCategory, inspectReply, dataInMB, trafficMarkup, renderParsed, withDeadline, showReplySource, leaveSource, destroy, startAutoReplyPolling, comparisonGroups, renderComparison, buildModal }; }());', sandbox);
+  vm.runInContext(source.slice(0, end) + 'window.testApi = { state, readSnapshot, normalizeConnection, normalizeRoaming, normalizeNetworkType, normalizeSimState, parseCarrierSms, parseReplies, parseResultDate, getResultFreshness, normalizeReplies, normalizeSendResponse, readReplies, queryBroadcastApi, normalizeBroadcastApiResult, syncEffectiveParsed, changeProvider, normalizeBroadcastApiUrl, getFilteredReplies, renderReplies, sendQuery, close, refresh, classifyReplyCategory, inspectReply, dataInMB, trafficMarkup, renderParsed, withDeadline, showReplySource, leaveSource, destroy, startAutoReplyPolling, comparisonGroups, renderComparison, buildModal, setOperatorTab }; }());', sandbox);
   return { api: sandbox.window.testApi, env, elements, storage, intervals, sandbox };
 }
 
@@ -190,7 +190,7 @@ async function backgroundSync() {
 }
 
 function checkModal() {
-  const { api, sandbox } = harness();
+  const { api, sandbox, elements, env } = harness();
   const modal = new Node();
   const fields = new Map();
   sandbox.document.createElement = () => modal;
@@ -200,7 +200,12 @@ function checkModal() {
     const attribute = selector.startsWith('#') ? 'id' : 'class';
     const target = selector.slice(1);
     assert.ok(modal.innerHTML.includes(attribute + '="' + target + '"'), 'missing modal control ' + selector);
-    if (!fields.has(selector)) fields.set(selector, new Node());
+    if (!fields.has(selector)) {
+      const field = new Node();
+      field.focus = () => { sandbox.document.activeElement = field; };
+      fields.set(selector, field);
+      if (attribute === 'id') elements.set(target, field);
+    }
     return fields.get(selector);
   };
   api.buildModal();
@@ -211,6 +216,40 @@ function checkModal() {
   assert.ok(modal.innerHTML.includes('id="kano-operator-status"'));
   assert.equal(typeof fields.get('#ko-compare-type').onchange, 'function');
   assert.equal(typeof fields.get('#kano-operator-api-form').onsubmit, 'function');
+  const field = id => modal.querySelector('#kano-operator-' + id);
+  const input = field('api-url'), save = field('api-save'), revert = field('api-revert');
+  const actions = field('api-actions'), status = field('api-status'), readState = field('read-state');
+  const show = field('show-identifiers'), identifiers = field('identifiers');
+  const broadcast = modal.querySelector('#ko-broadcast');
+  Object.assign(api.state, { visible: true, provider: 'broadcast', tab: 'settings', lastReadAt: '2027-01-02 08:15', snapshot: { imsi: '460123456789000' } });
+  input.oninput();
+  assert.equal(save.disabled, true);
+  assert.equal(actions.hidden, true);
+  assert.equal(broadcast.hidden, false);
+  assert.equal(readState.textContent, '2027-01-02 08:15');
+  input.value = 'http://example.test/traffic';
+  input.oninput();
+  assert.equal(save.disabled, false);
+  assert.equal(revert.hidden, false);
+  assert.match(status.textContent, /未保存/);
+  revert.onclick();
+  assert.equal(input.value, '');
+  assert.equal(sandbox.document.activeElement, input);
+  input.value = 'ftp://example.test/traffic';
+  input.oninput();
+  field('api-form').onsubmit({ preventDefault() {} });
+  assert.equal(status.dataset.tone, 'error');
+  assert.equal(env.requests.length, 0);
+  api.state.provider = 'mobile';
+  input.oninput();
+  assert.equal(broadcast.hidden, true);
+  assert.equal(save.disabled, true);
+  show.checked = true;
+  show.onchange({ target: show });
+  assert.match(identifiers.innerHTML, /460123456789000/);
+  api.setOperatorTab('replies');
+  assert.equal(show.checked, false);
+  assert.doesNotMatch(identifiers.innerHTML, /460123456789000/);
 }
 
 async function main() {

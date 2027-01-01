@@ -3,7 +3,7 @@
   'use strict';
 
   var TITLE = '运营商信息';
-  var VERSION = '1.5.0-operator-monthly';
+  var VERSION = '1.5.1-query-settings';
   var STYLE_ID = 'kano-operator-info-style';
   var MODAL_ID = 'kano-operator-info-modal';
   var BUTTON_ID = 'kano-operator-info-button';
@@ -354,7 +354,8 @@
     var raw = clean(value);
     if (!raw) return '--';
     visibleTail = visibleTail || 4;
-    if (raw.length <= visibleTail + 3) return raw;
+    if (raw === '--') return raw;
+    if (raw.length <= visibleTail + 3) return '••••';
     return raw.slice(0, 3) + '••••' + raw.slice(-visibleTail);
   }
 
@@ -1304,13 +1305,23 @@
     }).join('');
   }
 
+  function maskSettingsIdentifiers() {
+    if (!state.showIdentifiers) return;
+    state.showIdentifiers = false;
+    var check = document.getElementById('kano-operator-show-identifiers');
+    if (check) check.checked = false;
+    renderIdentity();
+  }
+
   function renderIdentity() {
     var data = state.snapshot || {};
     var rows = [
       ['SIM 状态', normalizeSimState(data.simcard_status)], ['网络制式', normalizeNetworkType(data.network_type)],
       ['连接', normalizeConnection(data.ppp_status)], ['漫游', normalizeRoaming(firstValue(data, ['simcard_roam', 'roam_status']))]
     ];
-    stableMarkup(document.getElementById('kano-operator-identity'), JSON.stringify(rows), function () { return kvRows(rows); });
+    stableMarkup(document.getElementById('kano-operator-identity'), JSON.stringify(rows), function () {
+      return kvRows(rows) || '<p class="ko-muted ko-small">暂无 SIM 与网络信息</p>';
+    });
     var ids = [['手机号', data.msisdn], ['IMSI', data.imsi], ['ICCID', data.iccid], ['IMEI', data.imei]].map(function (row) {
       return [row[0], state.showIdentifiers ? clean(row[1]) : maskIdentifier(row[1], 4)];
     });
@@ -1696,20 +1707,31 @@
     if (!state.visible || state.tab !== 'settings') return;
     var section = document.getElementById('ko-broadcast');
     if (section) section.hidden = state.provider !== 'broadcast';
-    var configured = !!getBroadcastApiUrls().length;
-    setOperatorText('kano-operator-api-frequency', !configured ? '未配置' : (state.provider === 'broadcast' ? '每 5 分钟同步' : '仅广电可用'));
-    var status = state.proxyBusy ? '正在连接查询服务' : !configured ? '未配置接口，继续自动读取官方短信' :
+    var saved = getBroadcastApiUrl();
+    var input = document.getElementById('kano-operator-api-url');
+    var dirty = !!input && clean(input.value) !== saved;
+    var save = document.getElementById('kano-operator-api-save');
+    if (save) save.disabled = !dirty || state.provider !== 'broadcast';
+    var revert = document.getElementById('kano-operator-api-revert');
+    if (revert) revert.hidden = !dirty;
+    var actions = document.getElementById('kano-operator-api-actions');
+    if (actions) actions.hidden = !saved || dirty;
+    setOperatorText('kano-operator-api-frequency', saved ? '每 5 分钟同步' : '可选');
+    var status = dirty ? (clean(input.value) ? '新地址尚未保存' : '保存后将停用接口，仅同步官方短信') :
+      state.proxyBusy ? '正在连接查询服务' : !saved ? '当前仅同步官方短信' :
       state.proxyError ? state.proxyError : state.proxyAuthorizationRequired ? '需要更新服务授权' :
       state.proxyParsed.replyKind === 'proxy' ? (state.proxyStale ? '接口可达，返回历史缓存' : '查询服务已连接') : '已配置，等待读取';
     setOperatorText('kano-operator-api-status', status);
     var el = document.getElementById('kano-operator-api-status');
-    if (el) el.dataset.tone = state.proxyError || state.proxyAuthorizationRequired ? 'error' : '';
+    if (el) el.dataset.tone = dirty ? 'warn' : state.proxyError || state.proxyAuthorizationRequired ? 'error' : '';
     var test = document.getElementById('kano-operator-api-test');
-    if (test) test.disabled = state.provider !== 'broadcast' || !configured || state.proxyBusy;
+    if (test) test.disabled = state.provider !== 'broadcast' || !saved || dirty || state.proxyBusy;
     var auth = document.getElementById('kano-operator-api-auth');
-    if (auth) auth.disabled = !configured;
-    setOperatorText('kano-operator-channel-status', state.provider === 'broadcast' ? '广电短信菜单暂无可用的余量查询指令' : '短信查询会在发送前确认号码和内容');
-    setOperatorText('kano-operator-read-state', state.repliesError || (state.lastReadAt ? '每分钟同步 · ' + state.lastReadAt : '等待读取'));
+    if (auth) auth.disabled = state.provider !== 'broadcast' || !saved || dirty;
+    setOperatorText('kano-operator-channel-status', state.provider === 'broadcast' ? '广电暂无已验证的余量查询短信指令' : '发送查询短信前需确认号码和内容');
+    setOperatorText('kano-operator-read-state', state.repliesError || state.lastReadAt || '等待读取');
+    var readState = document.getElementById('kano-operator-read-state');
+    if (readState) readState.dataset.tone = state.repliesError ? 'error' : '';
     setOperatorText('kano-operator-network-error', state.snapshotError ? '部分网络字段未能更新：' + state.snapshotError : '');
   }
 
@@ -1723,7 +1745,7 @@
       .filter(function (value) { return value && value !== '--' && value !== '未知状态'; });
     setOperatorText('kano-operator-subtitle', sub.join(' · ') || (loading ? '读取 SIM 信息' : 'SIM 与官方记录'));
     var detected = PROVIDERS[detectOperator(data)] || PROVIDERS.unknown;
-    setOperatorText('kano-operator-detection', getProviderOverride() ? '设备识别：' + detected.shortName : '当前：' + provider.name);
+    setOperatorText('kano-operator-detection', getProviderOverride() ? '设备识别：' + detected.shortName : '');
     var source = state.provider === 'broadcast' && getBroadcastApiUrl() ? '短信 + 广电接口' : '官方短信';
     setOperatorText('kano-operator-source-mode', source);
   }
@@ -1795,6 +1817,7 @@
   }
 
   function setOperatorTab(tab) {
+    if (tab !== 'settings') maskSettingsIdentifiers();
     state.tab = Object.keys(TABS).indexOf(tab) !== -1 ? tab : 'overview';
     Array.prototype.slice.call(document.querySelectorAll('#' + MODAL_ID + ' [data-operator-tab]')).forEach(function (button) {
       var active = button.dataset.operatorTab === state.tab;
@@ -1845,6 +1868,7 @@
 
   function changeProvider(value) {
     if (state.busy || value !== 'auto' && !PROVIDERS[value]) return;
+    maskSettingsIdentifiers();
     setProviderOverride(value);
     state.refreshRequest++;
     state.refreshBusy = false;
@@ -2073,15 +2097,27 @@
       ~root~ .kano-operator-reply-body{font-size:13px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
       ~root~ .kano-operator-empty{display:flex;align-items:center;justify-content:center;min-height:160px;padding:24px;color:var(--ko-muted);font-size:12px;text-align:center}
       ~root~ .ko-more{display:flex;margin:14px auto 0}
-      ~root~ #ko-settings{padding:0 var(--ko-pad)}
-      ~root~ #ko-settings>.ko-section{padding:16px 0;border-bottom:1px solid var(--ko-border)}
-      ~root~ #ko-settings>.ko-section:last-child{border-bottom:0}
-      ~root~ .ko-api-input{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:8px;margin-top:7px}
-      ~root~ #kano-operator-api-form>label{font-size:11px;color:var(--ko-muted)}
-      ~root~ .ko-status-line{font-size:11px;line-height:1.6;color:var(--ko-muted);min-height:18px;margin:8px 0}
-      ~root~ details>summary{font-size:13px;cursor:pointer;padding-top:14px}
-      ~root~ .ko-check{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ko-muted);margin:12px 0 4px}
-      ~root~ .ko-check input{width:16px;height:16px;flex:0 0 16px;accent-color:var(--ko-green)}
+      ~root~ #ko-settings>.ko-split{min-height:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+      @media(min-width:761px){
+        @supports (grid-template-rows:subgrid){
+          ~root~ #ko-settings>.ko-split{grid-template-rows:auto 1fr}
+          ~root~ #ko-settings>.ko-split>.ko-section{display:grid;grid-row:1/3;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}
+        }
+      }
+      ~root~ #ko-settings .ko-section-heading{min-height:36px;margin-bottom:4px}
+      ~root~ #ko-settings .ko-section-heading>span:empty{display:none}
+      ~root~ #ko-settings .ko-kv{min-height:44px;padding:5px 0}
+      ~root~ #ko-settings .ko-kv select{min-width:0;height:34px}
+      ~root~ #ko-settings .ko-kv:last-child{border-bottom:0}
+      ~root~ .ko-settings-group{border-top:1px solid var(--ko-border);margin-top:14px;padding-top:10px}
+      ~root~ .ko-api-input{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
+      ~root~ .ko-api-input input{min-width:0}
+      ~root~ #kano-operator-api-form>label{font-size:12px;color:var(--ko-muted)}
+      ~root~ .ko-api-feedback{display:flex;align-items:baseline;gap:8px;margin:9px 0}
+      ~root~ .ko-status-line{flex:1;min-width:0;font-size:12px;line-height:1.5;color:var(--ko-muted);overflow-wrap:anywhere}
+      ~root~ #kano-operator-api-revert{flex:none;padding:0 2px;font-size:12px;color:var(--ko-blue)!important;border:0;background:transparent!important}
+      ~root~ .ko-check{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ko-muted);cursor:pointer;min-height:34px}
+      ~root~ .ko-check input{margin:0;width:16px;height:16px;flex:0 0 16px;accent-color:var(--ko-green)}
       ~root~ .ko-resource-table>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:9px 0;border-bottom:1px solid var(--ko-border);font-size:12px}
       ~root~ .ko-resource-table b{font-weight:500;overflow-wrap:anywhere}
       ~root~ .ko-resource-table small{grid-column:1/-1;color:var(--ko-muted);font-size:10px}
@@ -2129,6 +2165,8 @@
         ~root~ .ko-legend span:nth-child(3){width:64px}
         ~root~ .ko-trend-row.ko-billing{grid-template-columns:56px minmax(0,1fr) 62px 64px}
         ~root~ .ko-kv{grid-template-columns:78px minmax(0,1fr)}
+        ~root~ #ko-settings .ko-kv{min-height:36px;padding:6px 0}
+        ~root~ .ko-settings-group{margin-top:10px;padding-top:8px}
         ~root~ #ko-stat-radio{flex-basis:auto;order:0}
       }
       @media(max-width:580px){
@@ -2214,17 +2252,19 @@
         '<div id="ko-source-bar" hidden>' + operatorButton('arrow-left', '返回来源页面', 'back', '返回') + '<b>回执原文</b>' + operatorButton('message-square', '查看回执列表', 'list', '回执列表') + '</div>' +
         '<div class="ko-replies-scroll"><div id="kano-operator-replies"></div><button type="button" class="ko-button ko-more" data-operator-action="more" id="kano-operator-more" hidden>加载更多</button></div>') +
       page('settings',
-        '<section class="ko-section">' + heading('settings-2', '运营商与同步', '<span id="kano-operator-detection"></span>') +
+        '<div class="ko-split"><section class="ko-section"><div>' + heading('settings-2', '运营商与同步', '<span id="kano-operator-detection"></span>') +
         '<div class="ko-kv"><label for="kano-operator-provider">运营商</label><select id="kano-operator-provider" aria-label="选择运营商"><option value="auto">自动识别</option><option value="mobile">中国移动</option><option value="unicom">中国联通</option><option value="telecom">中国电信</option><option value="broadcast">中国广电</option></select></div>' +
-        '<div class="ko-kv"><span>官方短信</span><b id="kano-operator-read-state"></b></div>' +
-        '<p id="kano-operator-channel-status" class="ko-muted ko-small"></p></section>' +
-        '<section id="ko-broadcast" class="ko-section">' + heading('layers', '广电查询服务', '<span id="kano-operator-api-frequency"></span>') +
-        '<form id="kano-operator-api-form"><div class="ko-api-input"><input id="kano-operator-api-url" type="url" aria-label="广电查询接口地址" autocomplete="off" placeholder="http://设备地址:端口/traffic"><button type="submit" class="ko-button">' + operatorIcon('save') + '保存</button></div></form>' +
-        '<p id="kano-operator-api-status" class="ko-status-line" role="status" aria-live="polite"></p>' +
-        '<div class="ko-actions"><button type="button" class="ko-button" id="kano-operator-api-test" data-operator-action="api">' + operatorIcon('refresh-cw') + '读取接口</button><button type="button" class="ko-button" id="kano-operator-api-auth" data-operator-action="authorization">' + operatorIcon('external-link') + '服务授权</button></div></section>' +
-        '<section class="ko-section">' + heading('radio-tower', 'SIM 与网络', operatorButton('copy', '复制脱敏设备信息', 'copy')) +
-        '<div id="kano-operator-identity"></div><p id="kano-operator-network-error" class="ko-muted ko-small"></p>' +
-        '<details><summary>设备标识</summary><label class="ko-check"><input type="checkbox" id="kano-operator-show-identifiers">显示完整设备标识</label><div id="kano-operator-identifiers"></div></details></section>') +
+        '<div class="ko-kv"><span>官方短信</span><b>每分钟同步</b></div>' +
+        '<div class="ko-kv"><span>最近同步</span><b id="kano-operator-read-state"></b></div>' +
+        '<p id="kano-operator-channel-status" class="ko-muted ko-small"></p></div>' +
+        '<section id="ko-broadcast" class="ko-settings-group">' + heading('layers', '广电查询服务', '<span id="kano-operator-api-frequency"></span>') +
+        '<form id="kano-operator-api-form"><label for="kano-operator-api-url">查询接口地址</label><div class="ko-api-input"><input id="kano-operator-api-url" type="url" aria-label="广电查询接口地址" aria-describedby="kano-operator-api-status" autocomplete="off" spellcheck="false" placeholder="http://设备地址:端口/traffic"><button type="submit" id="kano-operator-api-save" class="ko-button" disabled>' + operatorIcon('save') + '保存</button></div></form>' +
+        '<div class="ko-api-feedback"><p id="kano-operator-api-status" class="ko-status-line" role="status" aria-live="polite"></p><button type="button" id="kano-operator-api-revert" hidden>撤销修改</button></div>' +
+        '<div class="ko-actions" id="kano-operator-api-actions" hidden><button type="button" class="ko-button" id="kano-operator-api-test" data-operator-action="api">' + operatorIcon('refresh-cw') + '读取接口</button><button type="button" class="ko-button" id="kano-operator-api-auth" data-operator-action="authorization">' + operatorIcon('external-link') + '服务授权</button></div></section></section>' +
+        '<section class="ko-section"><div>' + heading('radio-tower', 'SIM 与网络', operatorButton('copy', '复制脱敏设备信息', 'copy')) +
+        '<div id="kano-operator-identity"></div><p id="kano-operator-network-error" class="ko-muted ko-small"></p></div>' +
+        '<section class="ko-settings-group">' + heading('layers', '设备标识', '<label class="ko-check"><input type="checkbox" id="kano-operator-show-identifiers" aria-label="显示完整设备标识">显示完整号码</label>') +
+        '<div id="kano-operator-identifiers"></div></section></section></div>') +
       '</div><footer class="kano-operator-footer"><div id="kano-operator-status" class="kano-operator-status idle" role="status" aria-live="polite">等待读取</div><span id="kano-operator-source-mode"></span><span>v' + VERSION.split('-')[0] + '</span></footer></section>';
     document.body.appendChild(modal);
     var apiInput = modal.querySelector('#kano-operator-api-url');
@@ -2273,8 +2313,15 @@
     modal.querySelector('#kano-operator-show-identifiers').onchange = function (event) { state.showIdentifiers = event.target.checked; renderIdentity(); };
     modal.querySelector('#kano-operator-reply-search').oninput = function (event) { state.replySearch = event.target.value; filterReplies(); };
     modal.querySelector('#kano-operator-reply-filter').onchange = function (event) { state.replyFilter = event.target.value; filterReplies(); };
+    apiInput.oninput = renderConnectionSettings;
+    modal.querySelector('#kano-operator-api-revert').onclick = function () {
+      apiInput.value = getBroadcastApiUrl();
+      renderConnectionSettings();
+      apiInput.focus();
+    };
     modal.querySelector('#kano-operator-api-form').onsubmit = function (event) {
       event.preventDefault();
+      if (state.provider !== 'broadcast' || clean(apiInput.value) === getBroadcastApiUrl()) return;
       try {
         var oldUrl = getBroadcastApiUrl();
         var url = setBroadcastApiUrl(apiInput.value);
@@ -2289,12 +2336,17 @@
           state.proxyAuthorizationRequired = false;
         }
         syncEffectiveParsed();
+        updateHeader();
         renderParsed();
         renderConnectionSettings();
         if (url && state.provider === 'broadcast') queryBroadcastApi(true);
         else stopBroadcastPolling();
         toast(url ? '查询地址已保存' : '查询地址已清除', 'green');
-      } catch (error) { setOperatorText('kano-operator-api-status', error.message); toast(error.message, 'red'); }
+      } catch (error) {
+        setOperatorText('kano-operator-api-status', error.message);
+        modal.querySelector('#kano-operator-api-status').dataset.tone = 'error';
+        apiInput.focus();
+      }
     };
     modal.querySelector('.ko-tabs').onkeydown = function (event) {
       if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(event.key) === -1) return;
@@ -2390,12 +2442,7 @@
       document.removeEventListener('keydown', state.escHandler);
       state.escHandler = null;
     }
-    if (state.showIdentifiers) {
-      state.showIdentifiers = false;
-      var check = document.getElementById('kano-operator-show-identifiers');
-      if (check) check.checked = false;
-      renderIdentity();
-    }
+    maskSettingsIdentifiers();
     if (state.opener && state.opener.isConnected) state.opener.focus();
   }
 

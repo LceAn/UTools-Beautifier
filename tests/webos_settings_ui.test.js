@@ -3,7 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(path.join(__dirname, '..', 'Web重构_v26.18.1.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '..', 'Web重构_v26.19.0.js'), 'utf8');
+new vm.Script(source.replace(/^<script>/, '').replace(/<\/script>\s*$/, ''));
 let css = '';
 const sandbox = {
   DIALOG_ID: 'kn-ui-settings-dialog',
@@ -26,6 +27,44 @@ load('  function settingsIcon(name)', '  function knPluginRenderEditor()');
 load('  function getSettingsTabTarget(', '  function enhanceSettingsPresentation(');
 load('  function getSettingsSearchText(', '  function applySettingsSearch(');
 load('  function injectSettingsExperienceCSS()', '  function enhanceSettingsInteractionMarkup(');
+load('  function maskForwardSecrets(', '  function bindForwardControls(');
+load('  function knPluginFilteredList()', '  function settingsIcon(name)');
+
+const list = {}, count = {};
+sandbox.document.getElementById = id => ({ 'kn-plugin-list': list, 'kn-plugin-count': count })[id];
+sandbox.knPluginManager = { plugins: [], search: '' };
+sandbox.knPluginRenderList();
+assert.match(list.innerHTML, /暂无插件/);
+sandbox.knPluginManager.plugins = [
+  { id: 'one', name: 'A.js', content: 'messageHandler', enabled: true },
+  { id: 'two', name: 'B.js', content: '', enabled: false },
+];
+sandbox.Blob = Blob;
+sandbox.knEsc = String;
+for (const [query, expected] of [['messagehandler', 1], ['no-match', 0], ['.JS', 2]]) {
+  sandbox.knPluginManager.search = query;
+  sandbox.knPluginRenderList();
+  assert.equal(count.textContent, '匹配 ' + expected + ' / 2');
+  if (!expected) assert.match(list.innerHTML, /没有匹配的插件/);
+}
+sandbox.knPluginManager.search = ' ';
+sandbox.knPluginRenderList();
+assert.equal(count.textContent, '2 个插件 · 1 个启用');
+
+const webhook = { type: 'text', value: 'synthetic-test-url' };
+const reveal = {
+  getAttribute: () => '#kn-native-dingtalk-webhook',
+  setAttribute(key, value) { this[key] = value; },
+};
+sandbox.maskForwardSecrets({
+  querySelectorAll: () => [reveal],
+  querySelector: key => key === '#kn-native-dingtalk-webhook' ? webhook : null,
+});
+assert.equal(webhook.type, 'password');
+assert.equal(webhook.value, 'synthetic-test-url');
+assert.equal(reveal['aria-pressed'], 'false');
+assert.equal(reveal.textContent, '显示');
+assert.ok(source.includes("addSecretToggle('#kn-native-dingtalk-webhook'"));
 
 assert.equal(sandbox.getSettingsTabTarget('ArrowDown', 0, 7), 1);
 assert.equal(sandbox.getSettingsTabTarget('ArrowDown', 6, 7), 0);
@@ -63,6 +102,14 @@ assert.ok(css.includes('@media(max-width:520px)'));
 assert.ok(css.includes('text-shadow:none!important'));
 assert.ok(css.includes('.kn-plugin-icon-action.danger'));
 assert.match(css, /\.kn-plugin-head-right\{[^}]*flex-wrap:wrap!important/);
+assert.match(css, /\.kn-code-lines\{[^}]*font:var\(--kn-code-font\)/);
+assert.match(css, /#kn-plugin-editor-code\{[^}]*font:var\(--kn-code-font\)/);
+assert.match(css, /\.kn-plugin-list-head:not\(\.search-open\) #kn-plugin-search/);
+assert.match(css, /\.kn-fc-select-grid\{display:grid;/);
+assert.match(css, /\.kn-group-board\{display:grid;grid-template-columns:repeat\(3,/);
+assert.ok(!source.includes('data-action="done"'));
+assert.match(source, /stage\.appendChild\(empty\);\s*enhanceSettingsPresentation\(dialog\);/);
+assert.ok(!source.includes('kn-input-row{grid-template-columns:1fr!important'));
 assert.ok(source.includes("dialog.setAttribute('aria-labelledby', 'kn-settings-title')"));
 assert.ok(source.includes("tabs.setAttribute('aria-orientation', 'vertical')"));
 assert.ok(source.includes("return card.action || card.tab || key === 'device' || key === 'debug'"));

@@ -2,12 +2,12 @@
 (function () {
   'use strict';
 
-  var VERSION = '26.18.1-communications-scope';
+  var VERSION = '26.19.0-settings';
   var GITHUB_REPO = 'LceAn/UTools-Beautifier';
   var GITHUB_REPO_URL = 'https://github.com/' + GITHUB_REPO;
   var GITHUB_ISSUES_URL = GITHUB_REPO_URL + '/issues/new';
   var GITHUB_STARGAZERS_URL = GITHUB_REPO_URL + '/stargazers';
-  var GITHUB_SOURCE_PATH = 'Web重构_v26.18.1.js';
+  var GITHUB_SOURCE_PATH = 'Web重构_v26.19.0.js';
   var GITHUB_CACHE_KEY = 'kano_webos_github_meta_v3';
   var GITHUB_UPDATE_DISMISS_KEY = 'kano_webos_update_dismissed_v1';
   var GITHUB_CACHE_TTL = 6 * 60 * 60 * 1000;
@@ -500,13 +500,6 @@
         '#kn-header-actions>.kn-action-btn.primary{min-width:42px!important;width:42px!important;padding:0!important}' +
         '#kn-header-net-pop{left:50%!important;right:auto!important;top:calc(100% + 10px)!important;transform:translateX(-50%)!important;width:min(380px,calc(100vw - 24px))!important;max-height:min(68vh,520px)!important;overflow:auto!important}' +
         '.kn-login-menu,.kn-header-tool-menu{left:auto!important;right:0!important;width:min(220px,calc(100vw - 24px))!important;max-height:min(60vh,420px)!important;overflow:auto!important}' +
-        '.kn-dialog-content{width:calc(100vw - 18px)!important;height:min(820px,calc(100dvh - 18px))!important;border-radius:22px!important}' +
-        '.kn-dialog-header{padding:20px 18px 16px!important}.kn-dialog-title{font-size:19px!important}.kn-dialog-subtitle{max-width:none!important}' +
-        '.kn-dialog-body{padding:18px!important}.kn-dialog-footer{padding:14px 18px 18px!important}' +
-        '.kn-footer-left,.kn-footer-right{width:100%!important}.kn-footer-left .kn-panel-btn,.kn-footer-right .kn-panel-btn{flex:1 1 auto!important}' +
-        '.kn-settings-tabs{display:flex!important;grid-template-columns:none!important;overflow-x:auto!important;gap:7px!important;padding:6px!important;-webkit-overflow-scrolling:touch!important}.kn-settings-tabs::-webkit-scrollbar{height:0!important}.kn-settings-tab{flex:0 0 auto!important;min-width:94px!important}' +
-        '.kn-group-board,.kn-form-grid,.kn-about-grid{grid-template-columns:1fr!important}.kn-check-grid{grid-template-columns:1fr!important}.kn-input-row{grid-template-columns:1fr!important;gap:6px!important}' +
-        '.kn-about-hero{align-items:flex-start!important;gap:12px!important;padding:16px!important}.kn-about-logo{width:48px!important;height:48px!important;flex-basis:48px!important;border-radius:16px!important}.kn-about-title{font-size:18px!important}' +
       '}' +
       '@media(max-width:620px){' +
         '#' + HEADER_ID + '{width:calc(100% - 12px)!important;top:6px!important;margin:6px auto 12px!important;padding:8px!important;border-radius:18px!important}' +
@@ -524,13 +517,6 @@
         '#kn-header-net-pop{width:calc(100vw - 18px)!important;padding:12px!important;border-radius:16px!important}' +
         '.kn-net-pop-grid{grid-template-columns:72px minmax(0,1fr)!important;gap:7px 8px!important}' +
         '.kn-login-menu,.kn-header-tool-menu{right:0!important;width:min(210px,calc(100vw - 18px))!important}.kn-header-tool-menu-wrap{width:48px!important}' +
-        '.kn-dialog-content{width:100vw!important;height:100dvh!important;border-radius:0!important;max-width:100vw!important}' +
-        '#' + DIALOG_ID + '{max-width:100vw!important}' +
-        '.kn-dialog-header{padding:16px 14px 12px!important}.kn-dialog-body{padding:14px!important}.kn-dialog-footer{padding:12px 14px 14px!important}' +
-        '.kn-dialog-title{font-size:18px!important}.kn-dialog-subtitle{font-size:11px!important}' +
-        '.kn-form-card,.kn-about-card,.kn-group-zone{padding:14px!important;border-radius:18px!important}' +
-        '.kn-about-hero{flex-direction:column!important}.kn-about-logo{width:44px!important;height:44px!important;flex-basis:44px!important}' +
-        '.kn-about-kv{flex-direction:column!important;gap:4px!important}.kn-about-kv span{text-align:left!important}' +
         '.container{width:100%!important;padding-left:6px!important;padding-right:6px!important}' +
         '.container>div:not(#' + HEADER_ID + '):not(#toastContainer),.container>section,.container>main{max-width:100%!important;overflow-x:auto!important;box-sizing:border-box!important}' +
       '}' +
@@ -2283,6 +2269,15 @@
     });
   }
 
+  function maskForwardSecrets(scope) {
+    Array.prototype.forEach.call(scope.querySelectorAll('[data-secret-target][aria-pressed="true"]'), function (btn) {
+      var input = scope.querySelector(btn.getAttribute('data-secret-target'));
+      if (input) input.type = 'password';
+      btn.textContent = '显示';
+      btn.setAttribute('aria-pressed', 'false');
+    });
+  }
+
   function bindForwardControls(scope) {
     if (!scope) return;
     var cfg = getForwardConfig();
@@ -2408,7 +2403,7 @@
   }
 
 
-  var knPluginManager = { loaded: false, dirty: false, rawText: '', extras: '', plugins: [], activeId: '', search: '', renameMode: false };
+  var knPluginManager = { loaded: false, busy: false, dirty: false, rawText: '', extras: '', plugins: [], activeId: '', search: '', renameMode: false };
 
   function knPluginToast(msg, type) {
     if (typeof createToast === 'function') createToast(msg, type || 'pink');
@@ -2605,13 +2600,27 @@
     var el = document.getElementById('kn-plugin-status');
     if (!el) return;
     var raw = String(text || '').trim();
-    el.textContent = knPluginShortStatus(raw);
+    el.textContent = mode === 'error' || mode === 'warn' ? raw : knPluginShortStatus(raw);
     el.title = raw;
     el.className = 'kn-plugin-status ' + (mode || '');
   }
 
   function knPluginGetActive() {
     return knPluginManager.plugins.find(function (p) { return p.id === knPluginManager.activeId; }) || null;
+  }
+
+  function knPluginSetBusy(busy) {
+    knPluginManager.busy = busy;
+    var panel = document.getElementById('kn-settings-panel-plugins');
+    if (!panel) return;
+    var layout = panel.querySelector('.kn-plugin-layout');
+    if (layout) {
+      layout.inert = busy || !knPluginManager.loaded;
+      layout.setAttribute('aria-busy', String(busy));
+    }
+    panel.querySelectorAll('.kn-plugin-actions button').forEach(function (btn) {
+      btn.disabled = busy || (!knPluginManager.loaded && btn.getAttribute('data-plugin-action') !== 'refresh');
+    });
   }
 
   function knPluginFilteredList() {
@@ -2626,11 +2635,15 @@
     var list = document.getElementById('kn-plugin-list');
     var count = document.getElementById('kn-plugin-count');
     if (!list) return;
-    var enabledCount = knPluginManager.plugins.filter(function (p) { return p.enabled; }).length;
-    if (count) count.textContent = knPluginManager.plugins.length + ' 个插件 · ' + enabledCount + ' 个启用';
     var arr = knPluginFilteredList();
+    var filtering = !!String(knPluginManager.search || '').trim();
+    if (count) {
+      count.textContent = filtering
+        ? '匹配 ' + arr.length + ' / ' + knPluginManager.plugins.length
+        : arr.length + ' 个插件 · ' + arr.filter(function (p) { return p.enabled; }).length + ' 个启用';
+    }
     if (!arr.length) {
-      list.innerHTML = '<div class="kn-plugin-empty">暂无插件，或没有匹配搜索条件。</div>';
+      list.innerHTML = '<div class="kn-plugin-empty">' + (filtering ? '没有匹配的插件' : '暂无插件') + '</div>';
       return;
     }
     list.innerHTML = arr.map(function (p) {
@@ -2878,13 +2891,15 @@
   }
 
   async function knPluginCommit(message, shouldReload) {
+    if (knPluginManager.busy || !knPluginManager.loaded) return false;
+    knPluginSetBusy(true);
     knPluginSetStatus('正在保存插件配置…', 'checking');
     try {
       if (!getStoredLoginState()) throw new Error('请先登录设备账号，再保存插件');
       var serialized = knPluginSerialize();
       var result = await knPluginSetCustomHead(serialized);
       var reportedSuccess = knPluginSaveResultSucceeded(result);
-      knPluginSetStatus('设备已接收，正在回读校验…', 'checking');
+      knPluginSetStatus('正在回读校验…', 'checking');
       var verification = await knPluginVerifySavedHead(serialized);
       if (!verification.ok) {
         var fallback = reportedSuccess ? '保存接口已返回成功，但回读内容不一致' : '保存接口未确认成功，且回读校验未通过';
@@ -2906,6 +2921,8 @@
       knPluginSetStatus('保存失败：' + (e && e.message ? e.message : String(e)), 'error');
       knPluginToast('保存插件失败', 'red');
       return false;
+    } finally {
+      knPluginSetBusy(false);
     }
   }
 
@@ -2938,6 +2955,8 @@
   }
 
   async function knPluginRefresh() {
+    if (knPluginManager.busy) return;
+    knPluginSetBusy(true);
     knPluginSetStatus('正在读取插件配置…', 'checking');
     try {
       var text = await knPluginGetCustomHead();
@@ -2954,6 +2973,8 @@
       console.error('[KanoWebOS] 读取插件失败:', e);
       knPluginSetStatus('读取失败：' + (e && e.message ? e.message : String(e)), 'error');
       knPluginRenderAll();
+    } finally {
+      knPluginSetBusy(false);
     }
   }
 
@@ -3059,6 +3080,7 @@
   }
 
   function knPluginImportText(str, fileName) {
+    if (knPluginManager.busy || !knPluginManager.loaded) return knPluginToast('请等插件列表读取或保存完成后再导入', 'red');
     var parsed = knPluginParse(str || '');
     if (parsed.plugins.length) {
       parsed.plugins.forEach(function (p) {
@@ -3101,10 +3123,16 @@
     var searchToggle = dialog.querySelector('#kn-plugin-search-toggle');
     var listHead = dialog.querySelector('.kn-plugin-list-head');
     if (searchToggle && listHead) {
+      searchToggle.setAttribute('aria-controls', 'kn-plugin-search');
+      searchToggle.setAttribute('aria-expanded', 'false');
       searchToggle.onclick = function () {
         listHead.classList.toggle('search-open');
-        if (listHead.classList.contains('search-open') && search) {
-          setTimeout(function () { search.focus(); }, 30);
+        var open = listHead.classList.contains('search-open');
+        searchToggle.setAttribute('aria-expanded', String(open));
+        if (open && search) search.focus();
+        else if (search && search.value) {
+          search.value = knPluginManager.search = '';
+          knPluginRenderList();
         }
       };
     }
@@ -3150,69 +3178,11 @@
     });
   }
 
-  function injectModernPluginManagerCSS() {
-    if (document.getElementById('kano-webos-plugin-manager-style')) return;
+  function injectForwardBaseCSS() {
+    if (document.getElementById('kano-webos-forward-base-style')) return;
     var style = document.createElement('style');
-    style.id = 'kano-webos-plugin-manager-style';
+    style.id = 'kano-webos-forward-base-style';
     style.textContent = '' +
-      '#' + DIALOG_ID + ' #kn-settings-panel-plugins{height:100%;min-height:0;overflow:hidden}' +
-      '#' + DIALOG_ID + ' .kn-plugin-manager-shell{height:100%;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:hidden}' +
-      '#' + DIALOG_ID + ' .kn-plugin-topbar{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 16px;border:1px solid rgba(232,234,237,.10);border-radius:24px;background:linear-gradient(135deg,rgba(138,180,248,.12),rgba(22,25,32,.96));box-shadow:0 10px 26px rgba(0,0,0,.16)}' +
-      '#' + DIALOG_ID + ' .kn-plugin-title-block{min-width:0}.kn-plugin-kicker{display:inline-flex;align-items:center;height:22px;padding:0 9px;margin-bottom:6px;border-radius:999px;background:rgba(138,180,248,.10);border:1px solid rgba(138,180,248,.18);color:#a8c7fa;font-size:11px;font-weight:750;letter-spacing:.02em}' +
-      '#' + DIALOG_ID + ' .kn-plugin-title{font-size:21px;font-weight:800;color:#f1f3f4;margin-bottom:3px;letter-spacing:-.03em}' +
-      '#' + DIALOG_ID + ' .kn-plugin-desc{font-size:12px;line-height:1.45;color:#bdc1c6;max-width:690px}' +
-      '#' + DIALOG_ID + ' .kn-plugin-actions{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:nowrap;min-width:0;padding:5px;border:1px solid rgba(232,234,237,.10);border-radius:18px;background:rgba(17,19,24,.48)}#' + DIALOG_ID + ' .kn-plugin-tool-btn{position:relative;width:42px;height:38px;border-radius:14px;border:1px solid rgba(232,234,237,.10);background:rgba(255,255,255,.035);color:#d3e3fd;display:inline-flex;align-items:center;justify-content:center;gap:0;cursor:pointer;font-size:15px;font-weight:850;transition:background .16s,border-color .16s,transform .16s}#' + DIALOG_ID + ' .kn-plugin-tool-btn:hover{background:rgba(138,180,248,.14);border-color:rgba(138,180,248,.32);transform:translateY(-1px)}#' + DIALOG_ID + ' .kn-plugin-tool-btn .kn-tool-ico{line-height:1;font-size:17px}#' + DIALOG_ID + ' .kn-plugin-tool-btn .kn-tool-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
-      '#' + DIALOG_ID + ' .kn-plugin-utilitybar{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}' +
-      '#' + DIALOG_ID + ' .kn-plugin-risk.top{min-height:40px;display:flex;align-items:center;padding:9px 13px;border-radius:18px;background:rgba(251,188,4,.08);border:1px solid rgba(251,188,4,.16);color:#fdd663;font-size:12px;line-height:1.5}' +
-      '#' + DIALOG_ID + ' .kn-plugin-native-row{min-height:40px;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(232,234,237,.10);border-radius:18px;background:#171a20;color:#bdc1c6;font-size:12px;white-space:nowrap}' +
-      '#' + DIALOG_ID + ' .kn-plugin-native-row>span{font-weight:750;color:#e8eaed;margin-right:2px}' +
-      '#' + DIALOG_ID + ' .kn-plugin-status{flex:0 0 auto;padding:8px 12px;border-radius:16px;background:rgba(138,180,248,.08);border:1px solid rgba(138,180,248,.14);color:#d3e3fd;font-size:12px}.kn-plugin-status.ok{background:rgba(52,168,83,.10);border-color:rgba(52,168,83,.18);color:#81c995}.kn-plugin-status.warn{background:rgba(251,188,4,.10);border-color:rgba(251,188,4,.18);color:#fdd663}.kn-plugin-status.error{background:rgba(234,67,53,.10);border-color:rgba(234,67,53,.18);color:#f28b82}.kn-plugin-status.checking{background:rgba(138,180,248,.10);border-color:rgba(138,180,248,.20)}' +
-      '#' + DIALOG_ID + ' .kn-plugin-layout{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:360px minmax(0,1fr);gap:0;overflow:hidden;border:1px solid rgba(232,234,237,.10);border-radius:26px;background:#181b22;box-shadow:0 16px 38px rgba(0,0,0,.16)}' +
-      '#' + DIALOG_ID + ' .kn-plugin-list-card,#' + DIALOG_ID + ' .kn-plugin-editor-card{min-height:0;background:transparent;border:0;border-radius:0;overflow:hidden;display:flex;flex-direction:column}' +
-      '#' + DIALOG_ID + ' .kn-plugin-list-card{border-right:1px solid rgba(232,234,237,.08);background:rgba(17,19,24,.34)}' +
-      '#' + DIALOG_ID + ' .kn-plugin-list-head{flex:0 0 auto;padding:14px;border-bottom:1px solid rgba(232,234,237,.08);background:rgba(17,19,24,.48)}' +
-      '#' + DIALOG_ID + ' .kn-plugin-list-head>div{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;color:#f1f3f4}#' + DIALOG_ID + ' .kn-plugin-list-head strong{font-size:15px;font-weight:800}#' + DIALOG_ID + ' .kn-plugin-list-head span{font-size:12px;color:#9aa0a6}' +
-      '#' + DIALOG_ID + ' #kn-plugin-search,#' + DIALOG_ID + ' #kn-plugin-editor-name{width:100%;height:42px;border-radius:16px;border:1px solid rgba(232,234,237,.12);background:#111318;color:#e8eaed;padding:0 13px;outline:none}' +
-      '#' + DIALOG_ID + ' #kn-plugin-search:focus,#' + DIALOG_ID + ' #kn-plugin-editor-name:focus{border-color:rgba(138,180,248,.55);box-shadow:0 0 0 3px rgba(138,180,248,.12)}' +
-
-      '#' + DIALOG_ID + ' .kn-plugin-list-title-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin-bottom:0!important;color:#f1f3f4}' +
-      '#' + DIALOG_ID + ' .kn-plugin-search-toggle{width:34px;height:34px;border-radius:999px;border:1px solid rgba(232,234,237,.12);background:rgba(255,255,255,.04);color:#d3e3fd;font-size:16px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}' +
-      '#' + DIALOG_ID + ' .kn-plugin-search-toggle:hover{background:rgba(138,180,248,.12);border-color:rgba(138,180,248,.32);transform:translateY(-1px)}' +
-      '#' + DIALOG_ID + ' .kn-plugin-list-head #kn-plugin-search{display:none;margin-top:10px}' +
-      '#' + DIALOG_ID + ' .kn-plugin-list-head.search-open #kn-plugin-search{display:block}' +
-      '#' + DIALOG_ID + ' .kn-plugin-editor-name-line{display:flex!important;align-items:center;gap:7px;min-width:0;margin-top:4px}' +
-      '#' + DIALOG_ID + ' .kn-plugin-editor-title-name{display:block!important;color:#d3e3fd!important;font-size:12px!important;max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-      '#' + DIALOG_ID + ' .kn-plugin-title-edit{width:26px;height:26px;min-width:26px;border-radius:999px;border:1px solid rgba(138,180,248,.20);background:rgba(138,180,248,.08);color:#d3e3fd;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}' +
-      '#' + DIALOG_ID + ' .kn-plugin-title-edit:hover{background:rgba(138,180,248,.16);border-color:rgba(138,180,248,.42);transform:translateY(-1px)}' +
-      '#' + DIALOG_ID + ' .kn-plugin-title-edit .kn-action-ico{width:14px;height:14px;display:inline-flex}.kn-plugin-title-edit svg{width:14px;height:14px;fill:currentColor}' +
-      '#' + DIALOG_ID + ' .kn-plugin-field.renaming{border-radius:16px;background:rgba(138,180,248,.08);box-shadow:0 0 0 3px rgba(138,180,248,.10);transition:background .16s,box-shadow .16s}' +
-      '#' + DIALOG_ID + ' .kn-plugin-name-field{display:none!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-name-field.renaming{display:grid!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-icon-action{width:42px;height:38px;min-width:42px;padding:0;border-radius:999px;border:1px solid rgba(232,234,237,.12);background:rgba(255,255,255,.045);color:#e8eaed;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}' +
-      '#' + DIALOG_ID + ' .kn-plugin-icon-action:hover{background:rgba(138,180,248,.12);border-color:rgba(138,180,248,.32);transform:translateY(-1px)}' +
-      '#' + DIALOG_ID + ' .kn-plugin-icon-action.primary{background:rgba(138,180,248,.18);border-color:rgba(138,180,248,.36);color:#d3e3fd}' +
-      '#' + DIALOG_ID + ' .kn-plugin-icon-action.danger{background:rgba(234,67,53,.10);border-color:rgba(242,139,130,.32);color:#f28b82}' +
-      '#' + DIALOG_ID + ' .kn-plugin-icon-action.danger.confirming{background:rgba(234,67,53,.24);border-color:rgba(242,139,130,.62);color:#ffd7d2}' +
-      '#' + DIALOG_ID + ' .kn-plugin-icon-action .kn-action-ico{width:17px;height:17px;display:inline-flex;align-items:center;justify-content:center;line-height:1}' +
-      '#' + DIALOG_ID + ' .kn-plugin-icon-action .kn-action-ico svg{width:17px;height:17px;display:block;fill:currentColor}' +
-      '#' + DIALOG_ID + ' .kn-plugin-icon-action .kn-action-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
-      '#' + DIALOG_ID + ' .kn-plugin-list{flex:1 1 auto;min-height:0;overflow:auto;padding:10px;overscroll-behavior:contain}.kn-plugin-empty{padding:34px 14px;border:1px dashed rgba(232,234,237,.12);border-radius:18px;text-align:center;color:#9aa0a6;font-size:12px}' +
-      '#' + DIALOG_ID + ' .kn-plugin-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px;padding:12px;margin-bottom:8px;border-radius:20px;border:1px solid rgba(232,234,237,.08);background:#202124;transition:background .16s,border-color .16s,transform .16s}.kn-plugin-row:hover{background:#24272e;border-color:rgba(138,180,248,.28)}.kn-plugin-row.active{border-color:rgba(138,180,248,.52);background:linear-gradient(135deg,rgba(138,180,248,.20),rgba(36,39,46,.92))}.kn-plugin-row-main{min-width:0;cursor:pointer}.kn-plugin-row-title{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#f1f3f4;font-size:13px;font-weight:760}.kn-plugin-row-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kn-plugin-row-title em{font-style:normal;font-size:11px;padding:3px 8px;border-radius:999px;flex:0 0 auto}.kn-plugin-row-title em.on{background:rgba(52,168,83,.14);color:#81c995}.kn-plugin-row-title em.off{background:rgba(234,67,53,.13);color:#f28b82}.kn-plugin-row-meta{margin-top:6px;color:#9aa0a6;font-size:11px}' +
-      '#' + DIALOG_ID + ' .kn-plugin-row-tools{display:flex;align-items:center;gap:6px}.kn-plugin-toggle{position:relative;width:44px;height:26px;border:1px solid rgba(232,234,237,.13);border-radius:999px;background:#3c4043;cursor:pointer;padding:0;transition:background .16s,border-color .16s}.kn-plugin-toggle span{position:absolute;top:4px;left:4px;width:16px;height:16px;border-radius:50%;background:#bdc1c6;transition:left .16s,background .16s}.kn-plugin-toggle.on{background:rgba(52,168,83,.30);border-color:rgba(129,201,149,.46)}.kn-plugin-toggle.on span{left:22px;background:#81c995}.kn-plugin-toggle.off{background:rgba(234,67,53,.12);border-color:rgba(242,139,130,.30)}.kn-plugin-toggle.off span{background:#f28b82}.kn-plugin-mini{width:28px;height:28px;padding:0;border:1px solid rgba(232,234,237,.10);border-radius:999px;background:rgba(255,255,255,.04);color:#e8eaed;font-size:12px;cursor:pointer}.kn-plugin-mini:hover{background:rgba(138,180,248,.12);border-color:rgba(138,180,248,.34)}' +
-      '#' + DIALOG_ID + ' .kn-plugin-editor-card{background:rgba(17,19,24,.22)}#' + DIALOG_ID + ' .kn-plugin-editor-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-bottom:1px solid rgba(232,234,237,.08);color:#f1f3f4;background:rgba(17,19,24,.36)}.kn-plugin-editor-head strong{display:block;font-size:16px;font-weight:850;margin-bottom:2px}.kn-plugin-editor-head span{color:#9aa0a6;font-size:12px}.kn-plugin-editor-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;flex:0 0 auto}' +
-      '#' + DIALOG_ID + ' .kn-plugin-editor-form{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:12px;padding:14px 16px;overflow:hidden}.kn-plugin-field{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center}.kn-plugin-field label,.kn-plugin-code-head label{color:#bdc1c6;font-size:12px;font-weight:700}.kn-plugin-editor-readonly{min-height:42px;display:flex;align-items:center;border-radius:16px;border:1px solid rgba(232,234,237,.10);background:#111318;color:#bdc1c6;padding:0 12px;font-size:12px}.kn-plugin-editor-readonly.on{color:#81c995;border-color:rgba(129,201,149,.22);background:rgba(52,168,83,.08)}.kn-plugin-editor-readonly.off{color:#f28b82;border-color:rgba(242,139,130,.22);background:rgba(234,67,53,.08)}' +
-      '#' + DIALOG_ID + ' .kn-plugin-code-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:2px}.kn-plugin-code-head span{font-size:11px;color:#7f8794}' +
-      '#' + DIALOG_ID + ' .kn-code-editor-wrap{flex:1 1 auto;min-height:260px;display:grid;grid-template-columns:52px minmax(0,1fr);border-radius:20px;border:1px solid rgba(232,234,237,.10);background:#111318;overflow:hidden}' +
-      '#' + DIALOG_ID + ' .kn-code-lines{padding:14px 10px;background:#171a20;border-right:1px solid rgba(232,234,237,.08);color:#6f7684;text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.65;white-space:pre;overflow:hidden;user-select:none}' +
-      '#' + DIALOG_ID + ' .kn-code-layer{position:relative;min-height:0;height:100%;overflow:hidden}' +
-      '#' + DIALOG_ID + ' .kn-code-highlight{position:absolute;inset:0;margin:0;padding:14px;overflow:auto;pointer-events:none;color:#e8eaed;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.65;white-space:pre;tab-size:2}' +
-      '#' + DIALOG_ID + ' .kn-code-highlight{display:none!important}' +
-      '#' + DIALOG_ID + ' .kn-code-highlight::-webkit-scrollbar{display:none}' +
-      '#' + DIALOG_ID + ' .kn-plugin-editor-form textarea{width:100%;height:100%;min-height:0;border:0;background:transparent;color:#e8eaed;-webkit-text-fill-color:#e8eaed;caret-color:#e8eaed;padding:14px;outline:none;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.65;resize:none;white-space:pre;tab-size:2;overflow:auto;overscroll-behavior:contain}.kn-plugin-editor-form textarea::selection{background:rgba(138,180,248,.28)}' +
-      '#' + DIALOG_ID + ' .kn-code-token-comment{color:#6a9955}.kn-code-token-string{color:#ce9178}.kn-code-token-keyword{color:#c586c0}.kn-code-token-number{color:#b5cea8}.kn-code-token-fn{color:#dcdcaa}' +
-      '#' + DIALOG_ID + ' .kn-google-btn.danger{color:#f28b82;border-color:rgba(242,139,130,.34);background:rgba(234,67,53,.10)}.kn-google-btn.danger.confirming{background:rgba(234,67,53,.24);border-color:rgba(242,139,130,.62);color:#ffd7d2}' +
-      '@media(max-width:1120px){#' + DIALOG_ID + ' .kn-plugin-utilitybar{grid-template-columns:1fr}#' + DIALOG_ID + ' .kn-plugin-native-row{white-space:normal}}' +
-
       '#' + DIALOG_ID + ' .kn-forward-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px;border-radius:24px;border:1px solid rgba(232,234,237,.10);background:linear-gradient(135deg,rgba(138,180,248,.12),rgba(27,29,35,1));margin-bottom:14px}' +
       '#' + DIALOG_ID + ' .kn-forward-title{font-size:19px;font-weight:650;color:#f1f3f4;margin-bottom:6px}' +
       '#' + DIALOG_ID + ' .kn-forward-desc{font-size:12px;line-height:1.7;color:#bdc1c6}' +
@@ -3239,98 +3209,7 @@
       '#' + DIALOG_ID + ' .kn-forward-kv{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;align-items:center;min-height:28px;border-bottom:1px solid rgba(232,234,237,.06);font-size:12px}' +
       '#' + DIALOG_ID + ' .kn-forward-kv b{color:#9aa0a6;font-weight:750}.kn-forward-kv span{color:#e8eaed;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '#' + DIALOG_ID + ' .kn-native-mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kn-native-mini-grid .full{grid-column:1/-1}' +
-      '#' + DIALOG_ID + ' .kn-input-row.readonly input{opacity:.9;background:#111318;color:#e8eaed}' +
-      '@media(max-width:980px){#' + DIALOG_ID + ' .kn-visual-list{grid-template-columns:repeat(2,minmax(0,1fr))}#' + DIALOG_ID + ' .kn-inline-config{grid-template-columns:1fr}#' + DIALOG_ID + ' .kn-color-control{grid-template-columns:52px minmax(0,1fr)}}' +
-      '@media(max-width:860px){#' + DIALOG_ID + ' .kn-plugin-topbar{grid-template-columns:1fr;padding:14px}#' + DIALOG_ID + ' .kn-plugin-actions{justify-content:flex-start;width:max-content;max-width:100%}#' + DIALOG_ID + ' .kn-plugin-layout{grid-template-columns:1fr}#' + DIALOG_ID + ' .kn-plugin-list-card{border-right:0;border-bottom:1px solid rgba(232,234,237,.08)}#' + DIALOG_ID + ' .kn-plugin-list{max-height:260px}#' + DIALOG_ID + ' .kn-plugin-editor-head{display:block}.kn-plugin-editor-actions{justify-content:flex-start;margin-top:10px}#' + DIALOG_ID + ' .kn-plugin-field{grid-template-columns:1fr;gap:6px}#' + DIALOG_ID + ' .kn-code-editor-wrap{height:320px;min-height:320px}}' +
-      '@media(max-width:520px){#' + DIALOG_ID + ' .kn-plugin-actions .kn-plugin-tool-btn{width:38px;height:36px}#' + DIALOG_ID + ' .kn-plugin-native-row .kn-google-btn{min-width:0;flex:1 1 auto}#' + DIALOG_ID + ' .kn-plugin-editor-actions .kn-plugin-icon-action{width:40px;min-width:40px;flex:0 0 40px}#' + DIALOG_ID + ' .kn-code-editor-wrap{grid-template-columns:42px minmax(0,1fr)}}';
-    style.textContent += '' +
-      '#' + DIALOG_ID + ' .kn-plugin-manager-shell{gap:8px}' +
-      '#' + DIALOG_ID + ' .kn-plugin-topbar{min-height:54px;padding:10px 14px;border-radius:20px;grid-template-columns:minmax(0,1fr) auto;background:linear-gradient(135deg,rgba(138,180,248,.08),rgba(22,25,32,.94));box-shadow:0 8px 18px rgba(0,0,0,.10)}' +
-      '#' + DIALOG_ID + ' .kn-plugin-kicker{display:none}' +
-      '#' + DIALOG_ID + ' .kn-plugin-title{font-size:18px;margin:0;line-height:1.15;letter-spacing:-.02em}' +
-      '#' + DIALOG_ID + ' .kn-plugin-desc{margin-top:4px;font-size:11px;line-height:1.28;max-width:620px;color:rgba(232,234,237,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-      '#' + DIALOG_ID + ' .kn-plugin-actions{padding:3px;border-radius:16px;gap:4px;background:rgba(17,19,24,.38)}' +
-      '#' + DIALOG_ID + ' .kn-plugin-tool-btn{width:34px;height:32px;border-radius:12px;font-size:13px}' +
-      '#' + DIALOG_ID + ' .kn-plugin-tool-btn .kn-tool-ico{font-size:14px}' +
-      '#' + DIALOG_ID + ' .kn-plugin-utilitybar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;min-height:34px}' +
-      '#' + DIALOG_ID + ' .kn-plugin-risk.top{min-height:32px;padding:6px 10px;border-radius:14px;font-size:11px;line-height:1.25;background:rgba(251,188,4,.055);border-color:rgba(251,188,4,.13);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-      '#' + DIALOG_ID + ' .kn-plugin-native-row{min-height:32px;padding:4px 6px;border-radius:14px;gap:5px;background:rgba(17,19,24,.42);font-size:11px}' +
-      '#' + DIALOG_ID + ' .kn-plugin-native-row>span{display:none}' +
-      '#' + DIALOG_ID + ' .kn-plugin-native-row .kn-google-btn{min-height:26px;height:26px;padding:0 10px;border-radius:999px;font-size:11px}' +
-      '#' + DIALOG_ID + ' .kn-plugin-status{min-height:28px;padding:6px 10px;border-radius:13px;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-      '#' + DIALOG_ID + ' .kn-plugin-layout{border-radius:22px}' +
-      '#' + DIALOG_ID + ' .kn-plugin-list-head{padding:12px 14px}' +
-      '#' + DIALOG_ID + ' .kn-plugin-editor-head{padding:12px 14px}' +
-      '#' + DIALOG_ID + ' .kn-plugin-editor-form{padding:12px 14px;gap:10px}' +
-      '@media(max-width:980px){#' + DIALOG_ID + ' .kn-plugin-topbar{grid-template-columns:minmax(0,1fr) auto}#' + DIALOG_ID + ' .kn-plugin-desc{max-width:420px}#' + DIALOG_ID + ' .kn-plugin-utilitybar{grid-template-columns:1fr}#' + DIALOG_ID + ' .kn-plugin-native-row{justify-content:flex-start;overflow:auto;white-space:nowrap}}' +
-      '@media(max-width:680px){#' + DIALOG_ID + ' .kn-plugin-topbar{grid-template-columns:1fr;gap:8px}#' + DIALOG_ID + ' .kn-plugin-actions{justify-content:flex-start;width:max-content}#' + DIALOG_ID + ' .kn-plugin-desc{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#' + DIALOG_ID + ' .kn-plugin-risk.top{white-space:normal}#' + DIALOG_ID + ' .kn-plugin-native-row .kn-google-btn{flex:0 0 auto}}';
-    style.textContent += '' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head{min-height:0!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:10px!important;align-items:center!important;padding:10px 12px!important;border-radius:18px!important;background:linear-gradient(135deg,rgba(138,180,248,.07),rgba(22,25,32,.88))!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-title-line{display:flex;align-items:center;gap:10px;min-width:0;margin-bottom:3px}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-title{font-size:17px!important;line-height:1.1!important;margin:0!important;white-space:nowrap}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-desc{font-size:11px!important;line-height:1.25!important;margin:0!important;max-width:680px!important;color:rgba(232,234,237,.62)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-risk.top{display:inline-flex!important;min-height:0!important;margin-top:5px!important;padding:3px 8px!important;border-radius:999px!important;font-size:10.5px!important;line-height:1.2!important;max-width:100%!important;background:rgba(251,188,4,.055)!important;border-color:rgba(251,188,4,.12)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-status{display:inline-flex!important;align-items:center!important;min-height:24px!important;height:24px!important;padding:0 8px!important;border-radius:999px!important;font-size:10.5px!important;line-height:1!important;white-space:nowrap!important;max-width:210px!important;overflow:hidden!important;text-overflow:ellipsis!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-head-right{display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:0}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-native-row{min-height:30px!important;height:30px!important;padding:3px!important;border-radius:999px!important;background:rgba(17,19,24,.38)!important;display:flex!important;align-items:center!important;gap:4px!important;overflow:hidden!important;white-space:nowrap!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-native-row .kn-google-btn{min-height:24px!important;height:24px!important;padding:0 9px!important;border-radius:999px!important;font-size:11px!important;flex:0 0 auto!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-actions{height:30px!important;padding:3px!important;border-radius:999px!important;background:rgba(17,19,24,.38)!important;gap:3px!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-tool-btn{width:26px!important;height:24px!important;border-radius:999px!important;font-size:12px!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-tool-btn .kn-tool-ico{font-size:12px!important}' +
-      '@media(max-width:1060px){#' + DIALOG_ID + ' .kn-plugin-merged-head{grid-template-columns:1fr!important}#' + DIALOG_ID + ' .kn-plugin-head-right{justify-content:flex-start;overflow:auto;white-space:nowrap;padding-bottom:1px}#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-desc{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}' +
-      '@media(max-width:620px){#' + DIALOG_ID + ' .kn-plugin-title-line{align-items:flex-start;flex-direction:column;gap:5px}#' + DIALOG_ID + ' .kn-plugin-head-right{display:grid;grid-template-columns:1fr auto;width:100%}#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-native-row{overflow:auto}#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-native-row .kn-google-btn{padding:0 8px}#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-risk.top{white-space:normal!important;border-radius:12px!important}}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head{min-height:50px!important;padding:8px 10px!important;border-radius:18px!important;grid-template-columns:minmax(0,1fr) auto!important;gap:10px!important;background:linear-gradient(135deg,rgba(138,180,248,.055),rgba(17,19,24,.92))!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-title-block{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;grid-template-areas:"title desc" "risk risk"!important;column-gap:10px!important;row-gap:2px!important;align-items:center!important;min-width:0!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-title-line{grid-area:title!important;display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-title{font-size:16px!important;line-height:1!important;white-space:nowrap!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-status{height:22px!important;min-height:22px!important;max-width:145px!important;padding:0 8px!important;font-size:10.5px!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-desc{grid-area:desc!important;margin:0!important;font-size:11px!important;line-height:1.25!important;max-width:none!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;color:rgba(232,234,237,.58)!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-risk.top{grid-area:risk!important;display:block!important;margin:1px 0 0!important;padding:0!important;border:0!important;background:transparent!important;color:#fdd663!important;font-size:10.5px!important;line-height:1.2!important;max-width:100%!important;opacity:.9!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-head-right{display:inline-flex!important;align-items:center!important;gap:0!important;padding:4px!important;border:1px solid rgba(232,234,237,.10)!important;border-radius:999px!important;background:rgba(17,19,24,.52)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important;white-space:nowrap!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-native-row,#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-actions{display:inline-flex!important;align-items:center!important;gap:2px!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;min-height:0!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-native-row{padding-right:4px!important;margin-right:4px!important;border-right:1px solid rgba(232,234,237,.10)!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-native-row .kn-google-btn{height:28px!important;min-height:28px!important;padding:0 10px!important;border-radius:999px!important;font-size:11px!important;background:transparent!important;border-color:transparent!important;color:rgba(232,234,237,.78)!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-native-row .kn-google-btn:hover{background:rgba(138,180,248,.12)!important;border-color:rgba(138,180,248,.18)!important;color:#d3e3fd!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-tool-btn{width:30px!important;height:28px!important;border-radius:999px!important;background:transparent!important;border-color:transparent!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-tool-btn:hover{background:rgba(138,180,248,.12)!important;border-color:rgba(138,180,248,.18)!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-layout{margin-top:0!important}' +
-      '#' + DIALOG_ID + ' .kn-code-editor-wrap{contain:layout paint!important;will-change:contents!important}' +
-      '#' + DIALOG_ID + ' .kn-code-layer,#' + DIALOG_ID + ' .kn-code-lines{overscroll-behavior:contain!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-editor-form textarea{font-variant-ligatures:none!important;overscroll-behavior:contain!important;will-change:scroll-position!important}' +
-      '@media(max-width:760px){#' + DIALOG_ID + ' .kn-plugin-merged-head{grid-template-columns:1fr!important}#' + DIALOG_ID + ' .kn-plugin-head-right{width:100%!important;justify-content:space-between!important;overflow:auto!important}#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-title-block{grid-template-columns:1fr!important;grid-template-areas:"title" "desc" "risk"!important}#' + DIALOG_ID + ' .kn-plugin-desc{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important}}' +
-      '#'  + DIALOG_ID + ' .kn-plugin-row.enabled{box-shadow:inset 3px 0 0 rgba(129,201,149,.72)}' +
-      '#' + DIALOG_ID + ' .kn-plugin-row.disabled{opacity:.72;box-shadow:inset 3px 0 0 rgba(242,139,130,.55)}' +
-      '#' + DIALOG_ID + ' .kn-plugin-row.enabled .kn-plugin-row-title span::after{content:"已启用";display:inline-flex;margin-left:8px;padding:2px 7px;border-radius:999px;background:rgba(52,168,83,.16);color:#81c995;font-size:10.5px;font-weight:800;vertical-align:middle}' +
-      '#' + DIALOG_ID + ' .kn-plugin-row.disabled .kn-plugin-row-title span::after{content:"已停用";display:inline-flex;margin-left:8px;padding:2px 7px;border-radius:999px;background:rgba(234,67,53,.13);color:#f28b82;font-size:10.5px;font-weight:800;vertical-align:middle}' +
-      '#' + DIALOG_ID + ' .kn-plugin-editor-form{grid-template-rows:auto auto minmax(0,1fr)!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-native-row .kn-native-group-label{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;background:rgba(138,180,248,.10);color:#a8c7fa;font-size:9px;font-weight:850;letter-spacing:.02em;flex:0 0 auto}' ;
-    style.textContent += '' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head{height:48px!important;min-height:48px!important;padding:6px 10px!important;overflow:hidden!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-title-block{grid-template-columns:auto minmax(0,1fr)!important;grid-template-areas:"title desc"!important;row-gap:0!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-title-line{height:30px!important;min-width:0!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-title{font-size:15px!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-status{max-width:150px!important;height:22px!important;min-height:22px!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-desc{font-size:10.5px!important;max-width:none!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-risk.top{display:none!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-head-right{height:34px!important;max-width:390px!important;overflow:hidden!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-native-row .kn-google-btn{height:26px!important;min-height:26px!important;padding:0 8px!important;font-size:10.5px!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-native-row .kn-native-group-label{height:18px!important;padding:0 6px!important;font-size:8.5px!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-actions{height:26px!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-tool-btn{width:24px!important;height:22px!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-row{padding:11px 10px 11px 14px!important;border-left:3px solid transparent!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-row.enabled{border-left-color:#81c995!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-row.disabled{border-left-color:#f28b82!important;opacity:.76!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-row-title span::after{content:""!important;display:none!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-row-title span{display:block!important;max-width:100%!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-row-tools{gap:5px!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-editor-head #kn-plugin-editor-state{display:none!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-editor-head{min-height:54px!important;padding:10px 14px!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-editor-form{padding-top:10px!important}' +
-      '@media(max-width:760px){#' + DIALOG_ID + ' .kn-plugin-merged-head{height:auto!important;min-height:0!important;grid-template-columns:1fr!important}#' + DIALOG_ID + ' .kn-plugin-merged-head .kn-plugin-title-block{grid-template-columns:1fr!important;grid-template-areas:"title" "desc"!important}#' + DIALOG_ID + ' .kn-plugin-head-right{max-width:100%!important;width:100%!important;overflow:auto!important}}' +
-      '#' + DIALOG_ID + ' .kn-plugin-editor-head .kn-plugin-editor-name-line{display:flex!important;align-items:center!important;gap:7px!important;min-width:0!important;margin-top:4px!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-editor-head .kn-plugin-editor-title-name{display:block!important;color:#d3e3fd!important;font-size:12px!important;max-width:380px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-editor-head .kn-plugin-title-edit{display:inline-flex!important}' +
-      '#' + DIALOG_ID + ' .kn-plugin-editor-head #kn-plugin-editor-state{display:none!important}';
+      '#' + DIALOG_ID + ' .kn-input-row.readonly input{opacity:.9;background:#111318;color:#e8eaed}';
     document.head.appendChild(style);
   }
 
@@ -3516,10 +3395,6 @@
     if (aboutTitle) aboutTitle.textContent = 'F50 WebOS 控制台';
     var aboutDesc = dialog.querySelector('.kn-about-desc');
     if (aboutDesc) aboutDesc.textContent = 'UFI-TOOLS 的本地控制台增强插件，由 LceAn 维护。';
-    var aboutTags = dialog.querySelector('.kn-about-tags');
-    if (aboutTags) aboutTags.innerHTML = '<span>WebOS</span><span>UFI-TOOLS v4.x</span><span>' + VERSION + '</span>';
-    var aboutStrategy = dialog.querySelector('.kn-about-small');
-    if (aboutStrategy) aboutStrategy.textContent = '';
     var forwardRead = dialog.querySelector('[data-action="refreshNativeForwardConfig"]');
     if (forwardRead) forwardRead.classList.remove('primary');
     var close = dialog.querySelector('.kn-dialog-header [data-action="close"]');
@@ -3538,6 +3413,14 @@
       var tab = tabs.querySelector('[data-tab="' + key + '"]');
       if (!tab) return;
       tab.innerHTML = settingsIcon(key) + '<span>' + tabLabels[key] + '</span>';
+      tab.id = 'kn-settings-tab-' + key;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', 'kn-settings-panel-' + key);
+      var targetPanel = dialog.querySelector('#kn-settings-panel-' + key);
+      if (targetPanel) {
+        targetPanel.setAttribute('role', 'tabpanel');
+        targetPanel.setAttribute('aria-labelledby', tab.id);
+      }
       tabs.appendChild(tab);
     });
     tabs.setAttribute('role', 'tablist');
@@ -3565,7 +3448,7 @@
     search.querySelector('.kn-settings-search-field').appendChild(searchIcon);
     searchClear.innerHTML = settingsIcon('close');
     searchInput.oninput = function () { applySettingsSearch(dialog, searchInput.value); };
-    searchInput.onkeydown = function (event) { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); searchClear.onclick(); } };
+    searchInput.onkeydown = function (event) { if (event.key === 'Escape' && searchInput.value) { event.preventDefault(); event.stopPropagation(); searchClear.onclick(); } };
     searchClear.onclick = function () { searchInput.value = ''; applySettingsSearch(dialog, ''); searchInput.focus(); };
     nav.appendChild(search);
     nav.appendChild(tabs);
@@ -3599,8 +3482,6 @@
     empty.textContent = '没有匹配的设置';
     stage.appendChild(empty);
     enhanceSettingsPresentation(dialog);
-    var done = dialog.querySelector('.kn-dialog-footer [data-action="done"]');
-    if (done) done.textContent = '完成';
     dialog.setAttribute('data-settings-tab', 'layout');
     mobileSelect.value = 'layout';
   }
@@ -3626,8 +3507,8 @@
       head.appendChild(heading);
       var status = panel.querySelector('#kn-layout-move-status');
       if (status) { status.textContent = ''; head.appendChild(status); }
-      var oldHead = panel.querySelector('.kn-layout-page-head');
-      if (oldHead) oldHead.remove();
+      var restore = panel.querySelector(key === 'layout' ? '[data-action="reset"]' : '[data-action="resetAppearance"]');
+      if (restore) head.appendChild(restore);
       panel.insertBefore(head, panel.firstChild);
     });
     var forwardStatus = dialog.querySelector('#kn-native-forward-read-status');
@@ -3648,10 +3529,15 @@
       var row = event.target.closest('.kn-plugin-row-main');
       if (row && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); row.click(); }
     };
-    var backgroundTitle = dialog.querySelector('.kn-appearance-background-section .kn-merged-bg-title .kn-form-title');
-    if (backgroundTitle) backgroundTitle.textContent = '壁纸';
-    var sourceTitle = dialog.querySelector('.kn-appearance-background-section .kn-bg-toolbar .kn-form-title');
-    if (sourceTitle) sourceTitle.textContent = '来源';
+    Array.prototype.forEach.call(dialog.querySelectorAll('.kn-input-row, .kn-slider-row'), function (row, index) {
+      var label = row.querySelector('label');
+      var field = row.querySelector('select, input');
+      if (!label || !field) return;
+      if (!field.id) field.id = 'kn-setting-field-' + index;
+      label.htmlFor = field.id;
+      var hex = row.querySelector('.kn-color-hex');
+      if (hex) hex.setAttribute('aria-label', label.textContent + ' HEX');
+    });
   }
 
   function getSettingsSearchText(dialog, btn) {
@@ -3749,7 +3635,7 @@
       ${s} button:focus-visible,${s} a:focus-visible,${s} input:focus-visible,${s} select:focus-visible,${s} textarea:focus-visible{outline:2px solid var(--set-accent)!important;outline-offset:2px}
       ${s} [hidden]{display:none!important}
       ${s} svg{display:block;flex-shrink:0;width:16px;height:16px}
-      ${s} .kn-dialog-content{width:100%!important;max-width:100%!important;height:min(820px,calc(100dvh - 40px));min-height:0;display:grid;grid-template-rows:60px minmax(0,1fr) 50px;overflow:hidden;border:1px solid var(--set-line);border-radius:8px!important;background:var(--set-bg)!important;color:var(--set-text);box-shadow:0 20px 70px rgba(0,0,0,.3)}
+      ${s} .kn-dialog-content{width:100%!important;max-width:100%!important;height:min(820px,calc(100dvh - 40px));min-height:0;display:grid;grid-template-rows:56px minmax(0,1fr);overflow:hidden;border:1px solid var(--set-line);border-radius:8px!important;background:var(--set-bg)!important;color:var(--set-text);box-shadow:0 20px 70px rgba(0,0,0,.3)}
       ${s} .kn-dialog-header{min-height:0;padding:0 20px;display:flex;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px;background:var(--set-bg)!important;border-bottom:1px solid var(--set-line)}
       ${s} .kn-dialog-header>div{display:flex;align-items:baseline;gap:12px;min-width:0}
       ${s} .kn-dialog-title{margin:0!important;font-size:17px!important;line-height:1.4;font-weight:650;color:var(--set-text)!important}
@@ -3761,7 +3647,7 @@
       ${s} .kn-settings-nav-title,${s} .kn-settings-nav-caption{display:none}
       ${s} .kn-settings-search{margin:0 0 16px;min-width:0}
       ${s} .kn-settings-search-field{position:relative;min-width:0}
-      ${s} .kn-settings-search-field>.kn-settings-search-icon{position:absolute;top:10px;left:10px;color:var(--set-faint);pointer-events:none}
+      ${s} .kn-settings-search-field>.kn-settings-search-icon{position:absolute;top:50%;left:10px;transform:translateY(-50%);color:var(--set-faint);pointer-events:none}
       ${s} .kn-settings-search input{width:100%;height:36px!important;padding:0 30px 0 32px!important;font-size:12px!important}
       ${s} .kn-settings-search input::-webkit-search-cancel-button{display:none}
       ${s} .kn-settings-search-clear{position:absolute;right:4px;top:4px;display:flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--set-muted)}
@@ -3772,59 +3658,74 @@
       ${s} .kn-settings-nav .kn-settings-tabs .kn-settings-tab{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%!important;min-height:40px;height:auto;margin:0;padding:8px 12px;border:0;border-left:2px solid transparent;border-radius:5px!important;background:transparent!important;color:var(--set-muted)!important;font-size:13px;font-weight:500;line-height:1.5;text-align:left;white-space:normal;transition:background .12s}
       ${s} .kn-settings-nav .kn-settings-tabs .kn-settings-tab:hover{background:var(--set-hover)!important;color:var(--set-text)!important}
       ${s} .kn-settings-nav .kn-settings-tabs .kn-settings-tab.active{background:var(--set-active)!important;color:var(--set-accent)!important;border-left-color:var(--set-accent)}
-      ${s} .kn-settings-tab[data-tab="plugins"]{margin-top:14px}
       ${s} .kn-settings-mobile-select{display:none}
-      ${s} .kn-settings-stage{min-width:0;min-height:0;padding:22px 28px 28px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+      ${s} .kn-settings-stage{min-width:0;min-height:0;padding:18px 24px 22px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
       ${s} .kn-settings-panel{display:none;min-width:0;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
       ${s} .kn-settings-panel.active{display:block}
       ${s} .kn-settings-search-empty{display:none;padding:48px 0;text-align:center;font-size:13px;color:var(--set-muted)}
       ${s}.kn-settings-no-results .kn-settings-panel{display:none!important}
       ${s}.kn-settings-no-results .kn-settings-search-empty{display:block}
-      ${s} .kn-dialog-footer{min-height:0;display:flex;align-items:center;justify-content:flex-end!important;padding:7px 18px;border-top:1px solid var(--set-line);background:var(--set-bg)!important}
-      ${s} .kn-footer-right.only{width:auto!important;margin:0}
-      ${s} .kn-settings-page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px;margin:0 0 16px}
+      ${s} .kn-settings-page-head{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;min-height:34px;margin:0 0 16px;flex-wrap:wrap}
+      ${s} .kn-settings-page-head h2,${s} .kn-settings-page-head button{flex:none}
       ${s} .kn-settings-page-head h2{margin:0;color:var(--set-text);font-size:18px;font-weight:650;line-height:1.4}
       ${s} .kn-panel-btn,${s} .kn-google-btn,${s} .kn-text-action,${s} .kn-secret-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:0 12px;border:1px solid var(--set-line)!important;border-radius:6px!important;background:transparent!important;color:var(--set-text)!important;font-size:12px;font-weight:500;line-height:1.4;text-decoration:none;box-shadow:none!important;white-space:normal}
       ${s} .kn-panel-btn:hover,${s} .kn-google-btn:hover,${s} .kn-text-action:hover,${s} .kn-secret-toggle:hover{background:var(--set-hover)!important;border-color:var(--set-faint)!important}
       ${s} .kn-panel-btn.primary,${s} .kn-google-btn.primary{background:var(--set-primary)!important;border-color:var(--set-primary)!important;color:var(--set-on-primary)!important}
       ${s} [data-action="reset"],${s} [data-action="resetAppearance"],${s} [data-action="resetBackgroundSettings"],${s} .kn-panel-btn[data-webos-action="compatMode"]{color:var(--set-warn)!important;background:transparent!important;border-color:var(--set-line)!important}
       ${s} button:disabled,${s} input:disabled,${s} select:disabled,${s} textarea:disabled{opacity:.5;cursor:not-allowed!important}
-      ${s} input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),${s} select,${s} textarea{min-width:0;max-width:100%;min-height:34px;padding:7px 10px;border:1px solid var(--set-line)!important;border-radius:5px!important;background:var(--set-field)!important;color:var(--set-text)!important;font-size:12px;line-height:1.5;box-shadow:none!important}
-      ${s} input[type="checkbox"],${s} input[type="radio"]{width:17px!important;height:17px!important;flex:0 0 17px;margin:0;accent-color:var(--set-primary);cursor:pointer}
-      ${s} input[type="range"]{width:100%;min-width:0;accent-color:var(--set-primary)}
+      ${s} input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),${s} select,${s} textarea{min-width:0;max-width:100%;min-height:34px;padding:6px 10px;border:1px solid var(--set-line)!important;border-radius:5px!important;background:var(--set-field)!important;color:var(--set-text)!important;font-size:12px;line-height:1.5;box-shadow:none!important}
+      ${s} input[type="checkbox"],${s} input[type="radio"]{appearance:auto!important;width:17px!important;height:17px!important;flex:0 0 17px;margin:0;accent-color:var(--set-primary);cursor:pointer}
+      ${s} input[type="range"]{width:100%;min-width:0;height:32px!important;margin:0!important;padding:0!important;border:0!important;appearance:auto!important;-webkit-appearance:auto!important;background:transparent!important;accent-color:var(--set-primary)}
       ${s} input::placeholder,${s} textarea::placeholder{color:var(--set-faint)!important;opacity:1!important}
       ${s} .kn-color-control input[type="color"]{width:36px!important;height:34px!important;padding:2px!important;border:1px solid var(--set-line)!important;border-radius:5px!important;background:var(--set-field)!important;appearance:none;-webkit-appearance:none}
       ${s} input[type="color"]::-webkit-color-swatch-wrapper{padding:1px}
       ${s} input[type="color"]::-webkit-color-swatch{border:0;border-radius:2px}
-      ${s} .kn-input-row{display:grid;grid-template-columns:132px minmax(0,1fr);align-items:center;gap:12px;margin:12px 0}
+      ${s} .kn-input-row{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:12px;margin:10px 0;min-width:0}
+      ${s} .kn-input-row>*,${s} .kn-slider-row>*{min-width:0}
+      ${s} .kn-input-row select,${s} .kn-input-row input:not([type=color]){height:36px;margin:0}
+      ${s} .kn-appearance-card .kn-input-row{grid-template-columns:78px minmax(0,1fr);gap:10px;margin:7px 0}
+      ${s} .kn-appearance-card .kn-input-row:last-child,${s} .kn-slider-row:last-child{margin-bottom:0}
       ${s} .kn-input-row>label,${s} .kn-slider-row>label{color:var(--set-muted)!important;font-size:12px;font-weight:400;line-height:1.5}
       ${s} .kn-input-row input,${s} .kn-input-row select{width:100%}
-      ${s} .kn-form-grid,${s} .kn-appearance-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0!important}
-      ${s} .kn-form-card,${s} .kn-appearance-card,${s} .kn-forward-card,${s} .kn-webos-setting-card,${s} .kn-about-card{min-width:0;margin:0;padding:18px 0!important;border:0!important;border-bottom:1px solid var(--set-line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+      ${s} .kn-form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0!important}
+      ${s} .kn-appearance-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px!important;align-items:stretch}
+      ${s} .kn-appearance-grid>.kn-appearance-card{overflow:visible;display:flex;flex-direction:column}
+      ${s} .kn-appearance-grid>.kn-appearance-card:nth-child(-n+2){padding-top:0!important}
+      ${s} .kn-appearance-card>.kn-form-title,${s} .kn-appearance-card>.kn-form-title-row{min-height:34px;display:flex;align-items:center;margin-bottom:6px}
+      ${s} .kn-appearance-card .kn-inline-actions{gap:5px}
+      ${s} .kn-appearance-card .kn-text-action{padding:0 10px;min-height:30px}
+      ${s} .kn-appearance-card>.kn-visual-list{flex:1;gap:0 22px}
+      ${s} .kn-form-card,${s} .kn-appearance-card,${s} .kn-forward-card,${s} .kn-webos-setting-card,${s} .kn-about-card{min-width:0;margin:0;padding:14px 0!important;border:0!important;border-bottom:1px solid var(--set-line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
       ${s} .kn-form-card:first-child{padding-top:0!important}
       ${s} .kn-form-card.full,${s} .kn-about-card.full,${s} .kn-forward-card.full,${s} .kn-webos-setting-card.full{grid-column:1/-1}
       ${s} .kn-form-title,${s} .kn-about-card-title,${s} .kn-webos-setting-title{margin:0 0 12px;color:var(--set-text)!important;font-size:14px;font-weight:600;line-height:1.5}
       ${s} .kn-form-title:before{display:none!important}
       ${s} .kn-form-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
       ${s} .kn-form-title-row .kn-form-title{margin:0!important}
-      ${s} .kn-color-control{display:grid;grid-template-columns:36px minmax(100px,180px);align-items:center;gap:8px}
+      ${s} .kn-color-control{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:8px;min-width:0}
       ${s} .kn-color-hex{text-transform:uppercase;font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important}
-      ${s} .kn-slider-row{display:grid;grid-template-columns:132px minmax(0,1fr) 50px;align-items:center;gap:12px;margin:14px 0}
+      ${s} .kn-slider-row{display:grid;grid-template-columns:78px minmax(0,1fr) 44px;align-items:center;gap:10px;margin:4px 0;min-height:34px;min-width:0}
       ${s} .kn-slider-value{justify-self:end;min-width:44px;padding:0;border:0;border-radius:0;background:transparent;color:var(--set-text)!important;font-size:12px;font-variant-numeric:tabular-nums;text-align:right}
       ${s} .kn-inline-actions,${s} .kn-settings-actions{display:flex;gap:8px;flex-wrap:wrap}
       ${s} .kn-settings-actions{margin-top:16px;padding-top:0;border:0}
-      ${s} .kn-inline-config{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px}
-      ${s} .kn-inline-config .kn-input-row{grid-template-columns:76px minmax(0,1fr)}
-      ${s} .kn-inline-config .kn-slider-row{grid-template-columns:76px minmax(0,1fr) 42px}
+      ${s} .kn-inline-config{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0;min-width:0}
       ${s} .kn-visual-list,${s} .kn-webos-switch-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
-      ${s} .kn-visual-list .kn-check,${s} .kn-webos-switch,${s} .kn-native-control-grid .kn-check,${s} .kn-forward-event-list .kn-check{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px;min-height:44px;margin:0!important;padding:10px 0!important;border:0!important;border-bottom:1px solid var(--set-line)!important;border-radius:0!important;background:transparent!important;color:var(--set-text)!important;font-size:12px;font-weight:400}
+      ${s} .kn-visual-list .kn-check,${s} .kn-webos-switch,${s} #kn-forward-call-card>.kn-check,${s} .kn-native-control-grid .kn-check,${s} .kn-forward-event-list .kn-check{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px;min-width:0;min-height:42px;margin:0!important;padding:8px 0!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--set-text)!important;font-size:12px;font-weight:400}
       ${s} .kn-check span,${s} .kn-webos-switch span{color:var(--set-text)!important;font-size:12px;font-weight:400;min-width:0;white-space:normal!important}
       ${s} #kn-settings-panel-appearance .kn-field-help,${s} .kn-function-center-desc,${s} .kn-forward-desc,${s} .kn-plugin-desc,${s} #kn-settings-panel-layout>.kn-note{display:none!important}
-      ${s} .kn-appearance-background-section>.kn-merged-bg-title{margin-bottom:6px}
+      ${s} .kn-appearance-background-section .kn-bg-card-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px!important}
+      ${s} .kn-appearance-background-section .kn-bg-card-row .kn-form-card{padding:0!important;overflow:visible}
+      ${s} .kn-appearance-background-section .kn-bg-toolbar .kn-form-title{margin:0}
+      ${s} .kn-appearance-background-section .kn-bg-toolbar .kn-check input{margin:0}
+      ${s} .kn-bg-card .kn-form-title{margin:8px 0 6px}
+      ${s} .kn-bg-card [data-action="resetBackgroundSettings"]{align-self:flex-end;margin-top:4px}
+      ${s} .kn-input-with-action{display:flex;align-items:center;gap:8px;min-width:0}
+      ${s} .kn-input-with-action input{flex:1}
+      ${s} .kn-input-with-action .kn-icon-clear{flex:none;width:34px;height:34px;position:static;transform:none;border-radius:5px;border:1px solid var(--set-line);color:var(--set-text);background:transparent}
       ${s} .kn-appearance-background-section .kn-form-card{padding:10px 0!important;border:0!important}
       ${s} .kn-bg-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
       ${s} .kn-bg-toolbar .kn-check{display:flex;align-items:center;gap:10px;margin:0!important;padding:0!important;background:transparent!important;border:0!important;font-size:12px;color:var(--set-muted)}
-      ${s} .kn-bg-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:10px 0}
+      ${s} .kn-bg-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0}
       ${s} .kn-bg-mode-option{display:flex;align-items:center;gap:10px;padding:8px 0;border:0;border-radius:0;background:transparent!important}
       ${s} .kn-bg-mode-option input{margin:0}
       ${s} .kn-bg-mode-option strong{margin:0;font-size:12px;font-weight:400;color:var(--set-text)!important}
@@ -3832,27 +3733,32 @@
       ${s} .kn-bg-card{min-height:0}
       ${s} .kn-field-help,${s} .kn-webos-setting-desc,${s} .kn-about-small,${s} .kn-about-list,${s} .kn-fc-desc{color:var(--set-muted)!important;font-size:12px;line-height:1.6}
       ${s} .kn-field-help{margin:6px 0!important}
-      ${s} .kn-group-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px 28px}
-      ${s} .kn-group-zone{min-height:0;padding:0 0 12px;background:transparent!important;border:0!important;border-bottom:1px solid var(--set-line)!important;border-radius:0!important;box-shadow:none}
-      ${s} .kn-zone-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;padding:0 0 8px;border:0}
-      ${s} .kn-zone-name{color:var(--set-text)!important;font-size:13px;font-weight:600}
+      ${s} .kn-group-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:20px 26px}
+      ${s} .kn-group-zone{min-width:0;min-height:0;align-content:start;gap:0;padding:0;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none}
+      ${s} .kn-zone-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px;padding:0 0 8px;border-bottom:1px solid var(--set-line)}
+      ${s} .kn-zone-name{color:var(--set-text)!important;font-size:14px;font-weight:600}
       ${s} .kn-zone-desc{display:none}
       ${s} .kn-zone-count{min-width:0;height:auto;padding:0;background:transparent!important;border:0;color:var(--set-faint)!important;font-size:11px;font-weight:400}
-      ${s} .kn-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px;margin:0;padding:5px 0;border:0;border-radius:0;background:transparent!important;box-shadow:none}
+      ${s} .kn-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;min-height:40px;margin:0;padding:4px 0;border:0;border-radius:0;background:transparent!important;box-shadow:none}
       ${s} .kn-item-main{display:flex;align-items:center;gap:6px;min-width:0}
-      ${s} .kn-item-name{min-width:0;color:var(--set-text)!important;font-size:12px;font-weight:400;overflow-wrap:anywhere}
+      ${s} .kn-item-name{min-width:0;color:var(--set-text)!important;font-size:12px;font-weight:400;overflow-wrap:anywhere;white-space:normal;line-height:1.45}
       ${s} .kn-badge{display:none}
       ${s} .kn-drag-handle{color:var(--set-faint);font-size:15px;cursor:grab}
       ${s} .kn-item-move{display:block;margin:0}
       ${s} .kn-item-move>span{display:none}
-      ${s} .kn-item-move select{width:88px;height:30px;min-height:30px;padding:3px 6px;font-size:11px}
-      ${s} .kn-item.missing{opacity:.5}
-      ${s} .kn-hidden-zone{grid-column:1/-1}
+      ${s} .kn-item-move select{width:78px;height:32px;min-height:32px;padding:3px 6px;font-size:12px}
+      ${s} .kn-item.missing .kn-item-name{color:var(--set-muted)!important}
+      ${s} .kn-hidden-zone{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:26px}
+      ${s} .kn-hidden-zone .kn-zone-head{grid-column:1/-1}
+      ${s} .kn-hidden-zone .kn-empty-tip{grid-column:1/-1}
       ${s} .kn-empty-tip{padding:8px 0;color:var(--set-faint);font-size:12px;border:0;background:transparent}
       ${s} .kn-group-zone.drag-over{outline:2px solid var(--set-accent);outline-offset:4px}
       ${s} .kn-group-zone.drag-invalid{outline:2px solid var(--set-bad);outline-offset:4px}
-      ${s} #kn-layout-move-status{color:var(--set-muted);font-size:11px;font-weight:400;max-width:55%;white-space:normal;text-align:right}
-      ${s} .kn-function-center-head{display:flex;align-items:flex-start;flex-direction:column;gap:16px;margin:0 0 16px;padding:0;border:0}
+      ${s} #kn-layout-move-status{color:var(--set-muted);font-size:12px;font-weight:400;min-width:0;overflow-wrap:anywhere;flex:1;text-align:right}
+      ${s} #kn-layout-move-status:empty{display:none}
+      ${s} #kn-layout-move-status.error{color:var(--set-bad)}
+      ${s} #kn-layout-move-status.ok{color:var(--set-good)}
+      ${s} .kn-function-center-head{display:flex;align-items:stretch;flex-direction:column;gap:10px;margin:0 0 16px;padding:0;border:0}
       ${s} .kn-function-center-title{font-size:18px;font-weight:650;color:var(--set-text)!important}
       ${s} .kn-fc-category-nav{display:flex;align-items:center;gap:0;flex-wrap:wrap;width:100%;border-bottom:1px solid var(--set-line);padding:0;background:transparent}
       ${s} .kn-fc-category-btn{padding:10px 12px;min-height:38px;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;color:var(--set-muted)!important;font-size:12px;font-weight:400}
@@ -3860,26 +3766,41 @@
       ${s} .kn-fc-category-panel{display:none}
       ${s} .kn-fc-category-panel.active{display:block;background:transparent!important}
       ${s} .kn-fc-direct-panel,${s} .kn-fc-direct-shell{height:auto;min-height:0;overflow:visible}
-      ${s} .kn-fc-head{display:grid;grid-template-columns:minmax(0,1fr) 220px 34px;gap:10px;padding:0 0 16px;border:0;border-radius:0;background:transparent!important}
+      ${s} .kn-fc-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(128px,220px) 36px;align-items:center;gap:8px;padding:0 0 14px;border:0;border-radius:0;background:transparent!important}
+      ${s} .kn-fc-head .kn-google-btn,${s} .kn-fc-search{width:100%;height:36px;min-width:0;margin:0}
+      ${s} .kn-fc-head .kn-google-btn{padding:0}
+      ${s} .kn-fc-native-count{color:var(--set-muted);font-size:12px;font-weight:400;margin-left:5px}
       ${s} .kn-fc-title{font-size:14px;font-weight:600;color:var(--set-text)!important}
       ${s} .kn-fc-desc{display:none}
       ${s} .kn-fc-body{display:flex;flex-direction:column;gap:20px;overflow:visible}
       ${s} .kn-fc-card{padding:0;border:0;border-radius:0;background:transparent!important;box-shadow:none}
       ${s} .kn-fc-card-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;padding:0 0 8px;border-bottom:1px solid var(--set-line);font-size:12px;font-weight:500;color:var(--set-muted)!important}
-      ${s} .kn-fc-native-grid{display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px}
+      ${s} .kn-fc-select-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;padding:0 0 18px;margin-bottom:18px;border-bottom:1px solid var(--set-line)}
+      ${s} .kn-fc-select-grid:empty{display:none}
+      ${s} .kn-fc-native-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(135px,100%),1fr));gap:10px;align-items:stretch}
+      ${s} .kn-fc-native-grid .kn-fc-empty{grid-column:1/-1;color:var(--set-muted);padding:16px 0;background:transparent;border:none}
+      ${s} .kn-fc-native-grid button{width:100%;margin:0!important;min-width:0}
+      ${s} .kn-fc-native-grid button:hover{background:var(--set-hover)!important;border-color:var(--set-faint)!important}
       ${s} .kn-fc-native-btn,${s} .kn-fc-native-direct{display:inline-flex;align-items:center;justify-content:center;min-height:34px!important;height:auto!important;padding:7px 12px!important;border:1px solid var(--set-line)!important;border-radius:6px!important;background:transparent!important;color:var(--set-text)!important;font-size:12px!important;font-weight:400!important;line-height:1.5!important;max-width:100%;white-space:normal!important;overflow-wrap:anywhere}
       ${s} .kn-fc-native-btn.needs-confirm,${s} .kn-fc-native-direct{color:var(--set-warn)!important}
-      ${s} .kn-fc-select-wrap{display:flex;align-items:center;gap:8px;min-height:34px;padding:0;border:0;border-radius:0;background:transparent}
+      ${s} .kn-fc-select-wrap{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:8px;min-height:36px;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent}
       ${s} .kn-fc-select-wrap span{font-size:12px;font-weight:400;color:var(--set-muted)!important}
-      ${s} .kn-fc-select-wrap select{height:34px;border-radius:5px!important}
+      ${s} .kn-fc-select-wrap select{min-width:0;width:100%;height:36px;margin:0;border-radius:5px!important}
       ${s} .kn-fc-enh-card{padding:10px 0;border:0;border-radius:0;background:transparent}
       ${s} .kn-fc-enh-card b{font-size:13px;font-weight:500;color:var(--set-text)!important}
       ${s} .kn-fc-enh-card p{margin:6px 0;color:var(--set-muted)!important;font-size:12px;line-height:1.5}
       ${s} .kn-fc-card:has(.kn-fc-enhanced:empty){display:none}
-      ${s} .kn-forward-page-head{display:flex;flex-direction:column;gap:16px;padding:0 0 18px;margin:0;border:0;border-bottom:1px solid var(--set-line);border-radius:0;background:transparent!important}
+      ${s} .kn-forward-page-head{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:0 0 14px;margin:0;border:0;border-bottom:1px solid var(--set-line);border-radius:0;background:transparent!important}
       ${s} .kn-forward-head-left{display:flex;align-items:center;justify-content:space-between;gap:12px}
       ${s} .kn-forward-title{margin:0!important;font-size:18px!important;font-weight:650!important;color:var(--set-text)!important}
-      ${s} .kn-forward-head-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+      ${s} .kn-forward-head-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+      ${s} .kn-forward-head-actions .kn-google-btn{min-height:36px}
+      ${s} .kn-forward-card .kn-form-title-row,${s} .kn-forward-card .kn-form-title{margin-bottom:6px}
+      ${s} .kn-forward-card[data-native-method-card] .kn-field-help{display:none}
+      ${s} .kn-forward-card .kn-input-row:last-child{margin-bottom:0}
+      ${s} .kn-forward-card .kn-forward-status,${s} .kn-forward-inline-status{overflow-wrap:anywhere}
+      ${s} .kn-forward-head-left .kn-forward-title{flex-shrink:0}
+      ${s} .kn-forward-grid .kn-forward-card{padding:10px 0!important}
       ${s} .kn-forward-head-actions [data-action="saveNativeForwardConfig"]{margin-left:auto;order:10}
       ${s} .kn-forward-inline-status{height:auto;max-width:55%;min-height:0;padding:0;border:0;border-radius:0;background:transparent!important;color:var(--set-muted);font-size:11px;font-weight:400;white-space:normal;text-align:right}
       ${s} .kn-forward-inline-status.ok{color:var(--set-good)}
@@ -3887,13 +3808,17 @@
       ${s} .kn-forward-grid.modern{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
       ${s} [data-native-method-card]{grid-column:1/-1}
       ${s} .kn-native-control-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;margin:0}
-      ${s} .kn-native-control-grid .kn-input-row.compact{grid-column:1/-1;grid-template-columns:132px minmax(0,1fr);margin:14px 0 0}
+      ${s} .kn-native-control-grid .kn-input-row.compact{grid-column:1/-1;grid-template-columns:112px minmax(0,1fr);margin:6px 0 0}
       ${s} .kn-forward-kv-grid.compact-status{display:none}
-      ${s} .kn-input-row.compact,${s} .kn-native-mini-grid .kn-input-row{grid-template-columns:132px minmax(0,1fr)}
-      ${s} .kn-secret-input{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:8px}
-      ${s} .kn-native-mini-grid.normalized{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:0 20px}
-      ${s} .kn-native-mini-grid.normalized .short{grid-template-columns:40px minmax(0,1fr)}
-      ${s} .kn-forward-textarea{width:100%;min-height:104px;resize:vertical}
+      ${s} .kn-input-row.compact,${s} .kn-native-mini-grid .kn-input-row{grid-template-columns:112px minmax(0,1fr);min-width:0}
+      ${s} .kn-secret-input{display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:8px;min-width:0}
+      ${s} .kn-native-mini-grid.normalized{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px;margin-top:10px}
+      ${s} .kn-native-mini-grid.normalized .kn-input-row{grid-template-columns:78px minmax(0,1fr);gap:8px;margin:0}
+      ${s} .kn-native-mini-grid.normalized .full{grid-column:1/-1}
+      ${s} .kn-forward-textarea{width:100%;min-height:104px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+      ${s} .kn-forward-grid .kn-template-grid>*{min-width:0}
+      ${s} .kn-forward-card .kn-forward-readonly-box{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto}
+      ${s} .kn-forward-grid .kn-forward-event-list{margin:0}
       ${s} .kn-forward-event-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
       ${s} .kn-forward-status.slim{margin:12px 0 0;padding:0;border:0;border-radius:0;background:transparent;color:var(--set-faint);font-size:11px;line-height:1.5}
       ${s} .kn-forward-readonly-box{padding:10px;border:1px solid var(--set-line);border-radius:5px;background:var(--set-field);color:var(--set-text);font-size:12px;box-shadow:none}
@@ -3901,18 +3826,25 @@
       ${s} .kn-template-grid b{font-size:12px;color:var(--set-muted)}
       ${s}.kn-settings-plugin-active .kn-settings-stage{overflow:hidden}
       ${s} #kn-settings-panel-plugins{height:100%;min-height:0}
-      ${s} .kn-plugin-manager-shell{height:100%;min-height:0;display:flex;flex-direction:column;gap:12px}
+      ${s} .kn-plugin-manager-shell{height:100%;min-height:0;display:flex;flex-direction:column;gap:14px}
+      ${s} .kn-plugin-manager-shell>*,${s} .kn-plugin-layout,${s} .kn-plugin-list-card,${s} .kn-plugin-editor-card,${s} .kn-plugin-editor-form{min-width:0}
       ${s} .kn-plugin-topbar.kn-plugin-merged-head{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;height:auto!important;min-height:36px!important;padding:0!important;margin:0!important;gap:10px!important;border:0!important;border-radius:0!important;background:transparent!important;overflow:visible!important;box-shadow:none!important}
-      ${s} .kn-plugin-merged-head .kn-plugin-title-block{display:block!important;flex:1 1 180px;min-width:0;grid-template-columns:none!important;grid-template-areas:none!important}
-      ${s} .kn-plugin-merged-head .kn-plugin-title-line{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:8px!important;height:auto!important;min-height:0!important}
+      ${s} .kn-plugin-merged-head .kn-plugin-title-block{display:block!important;flex:1 1 185px;min-width:0;grid-template-columns:none!important;grid-template-areas:none!important}
+      ${s} .kn-plugin-merged-head .kn-plugin-title-line{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px 10px!important;height:auto!important;min-height:0!important}
       ${s} .kn-plugin-title{font-size:18px!important;font-weight:650!important;color:var(--set-text)!important;margin:0!important}
-      ${s} .kn-plugin-status{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--set-muted)!important;font-size:11px!important;font-weight:400!important;white-space:normal!important;overflow-wrap:anywhere}
+      ${s} .kn-plugin-status{min-width:0;flex:1 1 90px;padding:0;color:var(--set-muted);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+      ${s} .kn-plugin-status.ok{color:var(--set-good)}
+      ${s} .kn-plugin-status.warn{color:var(--set-warn)}
+      ${s} .kn-plugin-status.error{color:var(--set-bad)}
+      ${s} .kn-plugin-status.error,${s} .kn-plugin-status.warn{flex-basis:100%;white-space:normal;max-height:5.8em;overflow:auto}
+      ${s} .kn-plugin-actions button:disabled{opacity:.45;cursor:wait}
       ${s} .kn-plugin-risk.top{display:none!important}
       ${s} .kn-plugin-head-right{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:10px!important;max-width:100%!important;min-width:0;overflow:visible!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
-      ${s} .kn-plugin-native-row{display:flex;align-items:center;gap:6px}
+      ${s} .kn-plugin-native-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;max-width:100%}
       ${s} .kn-native-group-label{display:none!important}
-      ${s} .kn-plugin-native-row .kn-google-btn{min-height:30px;padding:0 7px;font-size:11px}
-      ${s} .kn-plugin-actions{display:flex;gap:4px!important;padding:0 0 0 10px!important;border-left:1px solid var(--set-line);border-radius:0!important}
+      ${s} .kn-plugin-native-row .kn-google-btn{height:34px;min-height:34px;padding:0 10px;font-size:12px;white-space:nowrap}
+      ${s} .kn-plugin-actions{display:flex;align-items:center;gap:6px;padding-left:10px;border-left:1px solid var(--set-line)}
+      ${s} .kn-plugin-head-right .kn-plugin-tool-btn{height:34px!important;width:34px!important}
       ${s} .kn-plugin-tool-btn,${s} .kn-plugin-icon-action,${s} .kn-plugin-title-edit,${s} .kn-plugin-search-toggle{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;border:1px solid var(--set-line)!important;border-radius:5px!important;background:transparent!important;color:var(--set-muted)!important;box-shadow:none!important}
       ${s} .kn-plugin-tool-btn:hover,${s} .kn-plugin-icon-action:hover,${s} .kn-plugin-search-toggle:hover{background:var(--set-hover)!important;color:var(--set-text)!important}
       ${s} .kn-plugin-icon-action.primary{background:var(--set-primary)!important;color:var(--set-on-primary)!important;border-color:var(--set-primary)!important}
@@ -3922,40 +3854,51 @@
       ${s} .kn-action-ico svg{width:16px!important;height:16px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important}
       ${s} .kn-plugin-layout{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr);gap:0;border:1px solid var(--set-line);border-radius:6px!important;overflow:hidden;background:transparent!important}
       ${s} .kn-plugin-list-card{min-height:0;display:flex;flex-direction:column;overflow:hidden;border:0;border-right:1px solid var(--set-line);border-radius:0!important;background:transparent!important}
-      ${s} .kn-plugin-list-head{padding:10px 12px;border-bottom:1px solid var(--set-line);background:transparent!important}
+      ${s} .kn-plugin-list-head{flex:none;display:grid;align-content:center;min-height:66px;padding:10px 12px;border-bottom:1px solid var(--set-line);background:transparent!important}
+      ${s} .kn-plugin-list-head:not(.search-open) #kn-plugin-search,${s} .kn-plugin-name-field:not(.renaming),${s} #kn-plugin-editor-state,${s} .kn-code-highlight{display:none!important}
+      ${s} .kn-plugin-name-field{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center;gap:8px}
+      ${s} .kn-plugin-name-field label,${s} .kn-plugin-code-head label{font-weight:500;color:var(--set-muted)!important;font-size:12px}
+      ${s} #kn-plugin-editor-name,${s} #kn-plugin-search{width:100%;height:36px}
+      ${s} .kn-plugin-empty{padding:18px 12px;color:var(--set-muted);font-size:12px;text-align:center}
       ${s} .kn-plugin-list-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
       ${s} .kn-plugin-list-title-row>div{display:flex;flex-direction:column;gap:3px;min-width:0}
       ${s} .kn-plugin-list-head strong,${s} .kn-plugin-editor-head strong{color:var(--set-text)!important;font-size:12px;font-weight:600}
       ${s} #kn-plugin-count{margin:0;color:var(--set-faint)!important;font-size:10px}
       ${s} #kn-plugin-search{width:100%;margin-top:10px}
-      ${s} .kn-plugin-list{flex:1;min-height:0;overflow:auto;padding:0}
-      ${s} .kn-plugin-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important;min-height:60px;padding:10px 10px!important;margin:0!important;border:0!important;border-bottom:1px solid var(--set-line)!important;border-left:2px solid transparent!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+      ${s} .kn-plugin-list{flex:1;min-height:0;overflow:auto;padding:0;overscroll-behavior:contain}
+      ${s} .kn-plugin-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important;align-items:center;min-height:60px;padding:10px 10px!important;margin:0!important;border:0!important;border-bottom:1px solid var(--set-line)!important;border-left:2px solid transparent!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
       ${s} .kn-plugin-row.active{border-left-color:var(--set-accent)!important;background:var(--set-active)!important}
       ${s} .kn-plugin-row:hover{background:var(--set-hover)!important}
-      ${s} .kn-plugin-row:before{display:none!important}
+      ${s} .kn-plugin-row-main{min-width:0;cursor:pointer}
+      ${s} .kn-plugin-row-main:focus-visible{outline:2px solid var(--set-accent);outline-offset:2px}
+      ${s} .kn-plugin-row.disabled .kn-plugin-row-main{opacity:.7}
       ${s} .kn-plugin-row-title{display:block;color:var(--set-text)!important;font-size:12px;font-weight:500}
-      ${s} .kn-plugin-row-title span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      ${s} .kn-plugin-row-title span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       ${s} .kn-plugin-row-meta{margin-top:4px;font-size:10px;color:var(--set-faint)!important}
-      ${s} .kn-plugin-row-tools{gap:4px!important}
-      ${s} .kn-plugin-row .kn-plugin-mini{display:flex;align-items:center;justify-content:center;width:24px!important;min-width:24px!important;height:26px!important;padding:0!important;border-radius:4px!important;background:transparent!important;border:1px solid var(--set-line)!important;color:var(--set-muted)!important;font-size:12px!important}
-      ${s} .kn-plugin-toggle{width:32px!important;min-width:32px!important;height:19px!important;border-radius:10px!important}
+      ${s} .kn-plugin-row-tools{display:flex;align-items:center;gap:4px}
+      ${s} .kn-plugin-row .kn-plugin-mini{display:flex;align-items:center;justify-content:center;width:26px!important;min-width:26px!important;height:28px!important;padding:0!important;border-radius:4px!important;background:transparent!important;border:1px solid var(--set-line)!important;color:var(--set-muted)!important;font-size:12px!important}
+      ${s} .kn-plugin-toggle{display:block;position:relative;width:32px!important;min-width:32px!important;height:19px!important;min-height:19px!important;border-radius:10px!important;padding:0!important;background:var(--set-line)!important;border:1px solid var(--set-faint)!important}
+      ${s} .kn-plugin-toggle.on{background:var(--set-good)!important;border-color:var(--set-good)!important}
+      ${s} .kn-plugin-toggle span{display:block;position:absolute;background:var(--set-text);border-radius:50%}
+      ${s} .kn-plugin-toggle.on span{background:var(--set-bg)}
       ${s} .kn-plugin-toggle span{width:13px!important;height:13px!important;top:2px!important;left:2px!important}
       ${s} .kn-plugin-toggle.on span{left:15px!important}
       ${s} .kn-plugin-editor-card{min-width:0;min-height:0;display:flex;flex-direction:column;border:0;border-radius:0!important;background:transparent!important;overflow:hidden}
-      ${s} .kn-plugin-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px!important;padding:10px 14px!important;border-bottom:1px solid var(--set-line);background:transparent!important}
-      ${s} .kn-plugin-editor-head>div:first-child{min-width:0}
-      ${s} .kn-plugin-editor-name-line{display:flex!important;align-items:center;gap:6px;min-width:0;margin-top:4px!important}
-      ${s} .kn-plugin-editor-head .kn-plugin-editor-title-name{max-width:100%!important;min-width:0;font-size:11px!important;font-weight:400;color:var(--set-muted)!important}
+      ${s} .kn-plugin-editor-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px!important;padding:10px 14px!important;border-bottom:1px solid var(--set-line);background:transparent!important}
+      ${s} .kn-plugin-editor-head>div:first-child{min-width:0;line-height:16px}
+      ${s} .kn-plugin-editor-head strong{display:block;line-height:16px}
+      ${s} .kn-plugin-editor-name-line{display:flex!important;align-items:center;gap:6px;min-width:0;margin-top:0!important}
+      ${s} .kn-plugin-editor-head .kn-plugin-editor-title-name{display:block;line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%!important;min-width:0;font-size:11px!important;font-weight:400;color:var(--set-muted)!important}
       ${s} .kn-plugin-title-edit{width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;border:0!important}
       ${s} .kn-plugin-title-edit svg{width:13px!important;height:13px!important}
-      ${s} .kn-plugin-editor-actions{display:flex;align-items:center;gap:6px}
+      ${s} .kn-plugin-editor-actions{flex:none;display:flex;align-items:center;gap:6px}
       ${s} .kn-plugin-editor-form{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px 14px!important;overflow:hidden}
       ${s} .kn-plugin-code-head{margin:0;padding:0;color:var(--set-faint)!important;font-size:11px}
       ${s} .kn-plugin-code-head>span{display:none}
-      ${s} .kn-code-editor-wrap{flex:1;min-height:0;display:flex;border:1px solid var(--set-line);border-radius:4px!important;background:var(--set-field)!important;overflow:hidden}
-      ${s} .kn-code-lines{padding:10px 8px!important;min-width:38px;background:transparent!important;color:var(--set-faint)!important;border-right:1px solid var(--set-line);font:11px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace!important}
-      ${s} .kn-code-layer{flex:1;min-width:0;min-height:0}
-      ${s} #kn-plugin-editor-code{width:100%;height:100%;min-height:0!important;padding:10px!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--set-text)!important;resize:none;font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace!important;white-space:pre;overflow:auto;tab-size:2}
+      ${s} .kn-code-editor-wrap{--kn-code-font:12px/20px ui-monospace,SFMono-Regular,Consolas,monospace;flex:1;min-height:0;display:flex;border:1px solid var(--set-line);border-radius:4px!important;background:var(--set-field)!important;overflow:hidden}
+      ${s} .kn-code-lines{flex:none;white-space:pre;overflow:hidden;text-align:right;user-select:none;padding:10px 8px!important;min-width:38px;background:transparent!important;color:var(--set-faint)!important;border-right:1px solid var(--set-line);font:var(--kn-code-font)!important}
+      ${s} .kn-code-layer{flex:1;min-width:0;min-height:0;overflow:hidden}
+      ${s} #kn-plugin-editor-code{width:100%;height:100%;min-height:0!important;padding:10px!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--set-text)!important;resize:none;font:var(--kn-code-font)!important;white-space:pre;overflow:auto;tab-size:2;display:block;margin:0;overscroll-behavior:contain;caret-color:var(--set-text);-webkit-text-fill-color:var(--set-text);font-variant-ligatures:none}
       ${s} .kn-about-hero{display:flex;align-items:center;gap:14px;padding:0 0 20px!important;margin:0;border:0!important;border-bottom:1px solid var(--set-line)!important;border-radius:0!important;background:transparent!important;box-shadow:none}
       ${s} .kn-about-logo{display:flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px!important;height:42px!important;border:1px solid var(--set-line);border-radius:6px!important;background:var(--set-active)!important;color:var(--set-accent)!important;font-size:17px!important;font-weight:650;line-height:1}
       ${s} .kn-about-title{font-size:18px;font-weight:650;color:var(--set-text)!important}
@@ -3982,72 +3925,115 @@
       ${s} .kn-about-support-row span{margin:0;font-size:10px;color:var(--set-faint)}
       ${s} .kn-webos-settings-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
       ${s} .kn-webos-setting-card:first-child{padding-top:0!important}
-      @media(max-width:1000px){
-        ${s} .kn-dialog-body{grid-template-columns:180px minmax(0,1fr)}
-        ${s} .kn-settings-stage{padding:20px}
-        ${s} .kn-plugin-layout{grid-template-columns:250px minmax(0,1fr)}
-        ${s} .kn-plugin-topbar.kn-plugin-merged-head{align-items:flex-start!important}
+      ${s} .kn-webos-setting-card .kn-webos-setting-desc{margin:4px 0 12px;line-height:1.55}
+      ${s} .kn-webos-switch-list .kn-webos-switch,${s} .kn-visual-list .kn-check{cursor:pointer}
+      ${s} .kn-webos-switch-list .kn-webos-switch:nth-child(n+3),${s} .kn-visual-list .kn-check:nth-child(n+3){border-top:1px solid var(--set-line)!important}
+      ${s} .kn-webos-setting-card:last-child,${s} .kn-about-grid .kn-about-card:not(.full),${s} .kn-appearance-background-section{border-bottom:none!important}
+      ${s} .kn-about-kv:last-child{border-bottom:0}
+      ${s} .kn-about-actions .kn-google-btn,${s} .kn-about-support-row a{min-width:0}
+      ${s} .kn-about-hero-copy{overflow-wrap:anywhere;min-width:0}
+      ${s} .kn-about-desc{line-height:1.5}
+      @media(max-width:1080px){
+        ${s} .kn-dialog-body{grid-template-columns:178px minmax(0,1fr)}
+        ${s} .kn-settings-stage{padding:18px 20px}
+        ${s} .kn-group-board,${s} .kn-hidden-zone{grid-template-columns:repeat(2,minmax(0,1fr))}
+        ${s} .kn-plugin-layout{grid-template-columns:248px minmax(0,1fr)}
+        ${s} .kn-fc-category-btn{padding-inline:9px}
+        ${s} .kn-fc-select-grid{gap:10px 16px}
+        ${s} .kn-appearance-grid{gap:0 20px!important}
+        ${s} .kn-appearance-card>.kn-visual-list{column-gap:14px}
+        ${s} .kn-native-control-grid{column-gap:18px}
+      }
+      @media(max-width:940px){
+        ${s} .kn-appearance-grid,${s} .kn-about-grid,${s} .kn-about-version-grid{grid-template-columns:minmax(0,1fr)}
+        ${s} .kn-appearance-grid>.kn-appearance-card:nth-child(2){padding-top:14px!important}
         ${s} .kn-plugin-head-right{width:100%;justify-content:space-between!important}
-        ${s} .kn-native-control-grid{grid-template-columns:1fr}
-        ${s} .kn-inline-config{grid-template-columns:1fr}
+        ${s} .kn-plugin-topbar.kn-plugin-merged-head{gap:8px!important}
+        ${s} .kn-appearance-card .kn-input-row{margin:4px 0}
       }
       @media(max-width:820px){
         ${s}{width:calc(100vw - 12px)}
-        ${s} .kn-dialog-content{height:calc(100dvh - 12px)!important;grid-template-rows:54px minmax(0,1fr) 48px}
+        ${s} .kn-dialog-content{height:calc(100dvh - 12px)!important;grid-template-rows:48px minmax(0,1fr)}
         ${s} .kn-dialog-header{padding:0 14px!important}
         ${s} .kn-dialog-title{font-size:16px!important}
         ${s} .kn-dialog-subtitle{display:none}
         ${s} .kn-dialog-body{display:flex;flex-direction:column}
-        ${s} .kn-settings-nav{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(128px,.85fr);gap:8px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--set-line);overflow:visible}
+        ${s} .kn-settings-nav{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(126px,.82fr);gap:8px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--set-line);overflow:visible}
         ${s} .kn-settings-search{margin:0}
         ${s} .kn-settings-nav .kn-settings-tabs{display:none!important}
         ${s} .kn-settings-mobile-select{display:block!important;width:100%;height:36px;padding:0 8px;font-size:12px}
-        ${s} .kn-settings-stage{flex:1;min-height:0;padding:16px 14px 20px}
-        ${s} .kn-settings-page-head h2{font-size:17px}
-        ${s} .kn-dialog-footer{padding:6px 12px!important}
-        ${s} .kn-group-board,${s} .kn-about-grid,${s} .kn-about-version-grid,${s} .kn-forward-grid.modern{grid-template-columns:1fr}
-        ${s} .kn-hidden-zone{grid-column:auto}
-        ${s} .kn-about-card-title-row{align-items:flex-start;flex-wrap:wrap}
-        ${s} .kn-about-hero{align-items:flex-start;flex-direction:row!important;gap:10px}
-        ${s} .kn-about-title{font-size:17px}
-        ${s} .kn-fc-category-nav{flex-wrap:nowrap;overflow:auto}
-        ${s} .kn-fc-category-btn{flex:0 0 auto;white-space:nowrap;font-size:11px;padding:8px}
-        ${s} .kn-fc-head{grid-template-columns:minmax(0,1fr) 34px}
-        ${s} .kn-fc-head>div{grid-column:1/-1}
+        ${s} .kn-settings-stage{flex:1;min-height:0;padding:14px 14px 20px;scrollbar-gutter:auto}
+        ${s} .kn-settings-page-head h2,${s} .kn-function-center-title,${s} .kn-forward-title,${s} .kn-plugin-title,${s} .kn-about-title{font-size:17px!important}
+        ${s} .kn-about-card-title-row{align-items:center;flex-wrap:wrap}
+        ${s} .kn-about-hero{gap:10px}
+        ${s} .kn-fc-category-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}
+        ${s} .kn-fc-category-btn{min-width:0;white-space:normal;font-size:12px;padding:8px 2px;line-height:1.45}
+        ${s} .kn-plugin-editor-form{padding:10px!important}
+        ${s} .kn-plugin-row{min-height:54px}
+        ${s} .kn-plugin-list-head,${s} .kn-plugin-editor-head{min-height:62px!important}
+        ${s} .kn-item-move select{height:36px}
+      }
+      @media(max-width:700px),(max-height:500px){
         ${s}.kn-settings-plugin-active .kn-settings-stage{overflow:auto}
         ${s} #kn-settings-panel-plugins,${s} .kn-plugin-manager-shell{height:auto!important}
         ${s} .kn-plugin-layout{display:flex;flex-direction:column;overflow:visible;flex:none}
-        ${s} .kn-plugin-list-card{height:200px;min-height:200px;max-height:none;border-right:0;border-bottom:1px solid var(--set-line)}
-        ${s} .kn-plugin-editor-card{height:430px;min-height:430px}
-        ${s} .kn-plugin-editor-head{min-height:64px!important}
-        ${s} .kn-plugin-merged-head .kn-plugin-title-block{display:block!important}
-        ${s} .kn-plugin-title{font-size:17px!important}
-        ${s} .kn-plugin-editor-form{padding:10px!important}
-        ${s} .kn-plugin-row{min-height:54px}
-        ${s} .kn-plugin-editor-head .kn-plugin-editor-title-name{max-width:100%!important}
-        ${s} .kn-template-grid,${s} .kn-native-mini-grid.normalized{grid-template-columns:1fr}
+        ${s} .kn-plugin-list-card{height:clamp(175px,28dvh,285px);flex:none;border-right:0;border-bottom:1px solid var(--set-line)}
+        ${s} .kn-plugin-editor-card{height:clamp(310px,50dvh,530px);flex:none}
+      }
+      @media(max-width:620px){
+        ${s} .kn-group-board,${s} .kn-hidden-zone,${s} .kn-forward-grid.modern,${s} .kn-native-control-grid,${s} .kn-fc-select-grid,${s} .kn-appearance-background-section .kn-bg-card-row,${s} .kn-template-grid,${s} .kn-native-mini-grid.normalized{grid-template-columns:minmax(0,1fr)}
+        ${s} .kn-group-board{gap:18px}
+        ${s} .kn-hidden-zone{grid-column:auto}
+        ${s} .kn-zone-head{padding-bottom:6px}
+        ${s} .kn-native-mini-grid.normalized .kn-input-row{grid-template-columns:112px minmax(0,1fr)}
         ${s} .kn-native-mini-grid.normalized .full{grid-column:auto}
-        ${s} .kn-native-mini-grid.normalized .short{grid-template-columns:132px minmax(0,1fr)}
+        ${s} .kn-webos-switch-list{grid-template-columns:minmax(0,1fr)}
+        ${s} .kn-webos-switch-list .kn-webos-switch:nth-child(2){border-top:1px solid var(--set-line)!important}
+        ${s} .kn-forward-head-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+        ${s} .kn-forward-head-actions [data-action="saveNativeForwardConfig"]{grid-column:1/-1;margin:0}
+        ${s} .kn-forward-head-actions .kn-google-btn{padding-inline:6px}
+        ${s} .kn-forward-event-list{gap:0 20px}
+        ${s} .kn-about-hero-copy,${s} .kn-about-kv{min-width:0}
+        ${s} .kn-about-kv span{max-width:none;text-align:right}
       }
       @media(max-width:520px){
         ${s} .kn-settings-stage{padding:14px 12px 20px}
-        ${s} .kn-settings-page-head{align-items:flex-start;flex-direction:column;gap:6px}
-        ${s} #kn-layout-move-status{max-width:100%;text-align:left}
-        ${s} .kn-input-row,${s} .kn-input-row.compact,${s} .kn-native-mini-grid .kn-input-row,${s} .kn-native-mini-grid.normalized .short{grid-template-columns:1fr;gap:6px}
-        ${s} .kn-slider-row{grid-template-columns:82px minmax(0,1fr) 40px;gap:8px}
-        ${s} .kn-inline-config .kn-input-row{grid-template-columns:1fr}
-        ${s} .kn-inline-config .kn-slider-row{grid-template-columns:82px minmax(0,1fr) 40px}
-        ${s} .kn-visual-list,${s} .kn-webos-switch-list{grid-template-columns:1fr}
-        ${s} .kn-bg-mode-grid{grid-template-columns:1fr;gap:0}
-        ${s} .kn-form-title-row{align-items:flex-start;flex-wrap:wrap;gap:10px}
-        ${s} .kn-forward-head-actions [data-action="saveNativeForwardConfig"]{margin-left:0}
-        ${s} .kn-forward-head-actions .kn-google-btn{flex:0 1 auto}
-        ${s} .kn-native-control-grid .kn-input-row.compact{grid-template-columns:1fr}
-        ${s} .kn-plugin-editor-head{padding:10px!important;gap:8px}
-        ${s} .kn-plugin-editor-actions{gap:4px}
-        ${s} .kn-plugin-editor-actions .kn-plugin-icon-action{width:28px!important;min-width:28px!important;height:30px!important;min-height:30px!important}
+        ${s} .kn-settings-page-head{margin-bottom:14px}
+        ${s} #kn-layout-move-status{order:5;flex:1 0 100%;text-align:left}
+        ${s} .kn-input-row.compact,${s} .kn-native-mini-grid.normalized .kn-input-row,${s} .kn-native-control-grid .kn-input-row.compact{grid-template-columns:minmax(0,1fr);gap:5px}
+        ${s} .kn-slider-row{grid-template-columns:72px minmax(0,1fr) 42px;gap:8px}
+        ${s} .kn-appearance-card .kn-input-row{grid-template-columns:72px minmax(0,1fr);gap:8px}
+        ${s} .kn-appearance-card>.kn-visual-list{column-gap:22px}
+        ${s} .kn-bg-mode-option{gap:6px;padding:8px 0}
+        ${s} .kn-form-title-row{align-items:center;flex-wrap:wrap;gap:8px}
+        ${s} .kn-fc-head{grid-template-columns:minmax(0,1fr) 36px}
+        ${s} .kn-fc-head>div{grid-column:1/-1}
+        ${s} .kn-fc-category-nav{display:flex;flex-wrap:wrap;gap:4px}
+        ${s} .kn-fc-category-btn{flex:1 0 28%;font-size:12px;padding:7px 1px;white-space:nowrap}
+        ${s} .kn-fc-category-btn.active{background:var(--set-active)!important;border-radius:4px 4px 0 0!important}
+        ${s} .kn-fc-native-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+        ${s} .kn-plugin-editor-head{padding:9px 10px!important;gap:8px}
+        ${s} .kn-plugin-editor-actions{gap:5px}
         ${s} .kn-plugin-icon-action.danger{margin-left:4px!important}
+        ${s} .kn-plugin-head-right{gap:7px!important;justify-content:flex-end!important}
+        ${s} .kn-plugin-native-row{flex:1 1 200px}
+        ${s} .kn-plugin-native-row .kn-google-btn{flex:1;min-width:0;padding:0 5px}
+        ${s} .kn-plugin-actions{padding-left:0;border-left:0}
+        ${s} .kn-about-actions{gap:6px}
+        ${s} .kn-about-actions .kn-google-btn{flex:1 1 auto;min-width:0;padding-inline:7px}
         ${s} .kn-about-support-row{align-items:center;flex-direction:row}
+      }
+      @media(max-width:374px){
+        ${s} .kn-plugin-native-row{flex-basis:100%}
+        ${s} .kn-plugin-head-right{gap:8px!important}
+        ${s} .kn-plugin-editor-title-name{font-size:11px!important}
+        ${s} .kn-bg-mode-grid{grid-template-columns:1fr;gap:0}
+        ${s} .kn-settings-actions .kn-panel-btn{flex:1 1 auto}
+      }
+      @media(max-height:490px){
+        ${s} .kn-dialog-content{height:calc(100dvh - 12px);grid-template-rows:42px minmax(0,1fr)}
+        ${s} .kn-settings-nav{padding-block:6px}
+        ${s} .kn-settings-stage{padding-block:10px}
       }
       @media(prefers-reduced-motion:reduce){${s} *{transition:none!important;scroll-behavior:auto!important}}
     `;
@@ -4055,14 +4041,6 @@
   }
 
   function enhanceSettingsInteractionMarkup(dialog) {
-    var layoutPanel = dialog.querySelector('#kn-settings-panel-layout');
-    var layoutHead = layoutPanel && layoutPanel.firstElementChild;
-    if (layoutHead) {
-      layoutHead.removeAttribute('style');
-      layoutHead.className = 'kn-layout-page-head';
-      layoutHead.innerHTML = '<span>导航分组与模块管理</span><span id="kn-layout-move-status">选择目标分组；电脑端也可拖拽</span>';
-    }
-
     var nativeFieldSelectors = [
       '#kn-native-forward-enable', '#kn-native-power-enable', '#kn-native-forward-devinfo',
       '#kn-native-forward-method-select', '#kn-native-dingtalk-webhook', '#kn-native-dingtalk-secret',
@@ -4093,13 +4071,12 @@
       btn.setAttribute('aria-pressed', 'false');
       wrap.appendChild(btn);
     }
+    addSecretToggle('#kn-native-dingtalk-webhook', 'Webhook 地址');
     addSecretToggle('#kn-native-dingtalk-secret', '钉钉加密密钥');
     addSecretToggle('#kn-native-smtp-pass', 'SMTP 密码');
 
     var validateBtn = dialog.querySelector('[data-action="testNativeForwardConfig"]');
     if (validateBtn) validateBtn.textContent = '校验当前通道';
-    var dingtalkHelp = dialog.querySelector('[data-native-method-card="dingtalk"] .kn-field-help');
-    if (dingtalkHelp) dingtalkHelp.textContent = '保存后写入原生钉钉转发配置。';
 
     var phoneTestBtn = dialog.querySelector('[data-action="testForwardConfig"]');
     if (phoneTestBtn) phoneTestBtn.textContent = '预览电话模板';
@@ -4125,10 +4102,10 @@
     var panel = dialog && dialog.querySelector('#kn-settings-panel-about');
     if (!panel) return;
     panel.innerHTML = [
-      '<div class="kn-about-hero"><div class="kn-about-logo">F50</div><div class="kn-about-hero-copy"><div class="kn-about-title">F50 WebOS 控制台</div><div class="kn-about-desc">LceAn / UFI-TOOLS</div><div class="kn-about-tags"><span>WebOS</span><span>UFI-TOOLS v4.x</span><span>' + knEsc(VERSION) + '</span></div></div></div>',
+      '<div class="kn-about-hero"><div class="kn-about-logo">F50</div><div class="kn-about-hero-copy"><div class="kn-about-title">F50 WebOS 控制台</div><div class="kn-about-desc">LceAn / UFI-TOOLS</div></div></div>',
       '<div class="kn-about-grid">',
         '<section class="kn-about-card kn-about-version-card full"><div class="kn-about-card-title-row"><div class="kn-about-card-title">版本与更新</div><span id="kn-about-version-state" class="kn-version-state idle">尚未检查</span></div><div class="kn-about-version-grid"><div class="kn-about-kv"><b>当前版本</b><span id="kn-about-current-version">' + knEsc(VERSION) + '</span></div><div class="kn-about-kv"><b>GitHub 版本</b><span id="kn-about-latest-version">未检查</span></div><div class="kn-about-kv"><b>更新分支</b><span id="kn-about-branch">--</span></div><div class="kn-about-kv"><b>上次检查</b><span id="kn-about-checked">未检查</span></div></div><div class="kn-about-actions"><button type="button" class="kn-google-btn primary" data-action="checkGithubVersion">立即检查</button><a id="kn-about-update-link" class="kn-google-btn" href="' + GITHUB_REPO_URL + '" target="_blank" rel="noopener noreferrer" hidden>查看源码</a><a class="kn-google-btn" href="' + GITHUB_REPO_URL + '" target="_blank" rel="noopener noreferrer">打开仓库</a></div><div id="kn-about-update-note" class="kn-about-update-note">打开“关于”时会自动读取 GitHub；结果缓存 6 小时，网络不可用时保留上次结果。</div></section>',
-        '<section class="kn-about-card kn-about-support-card"><div class="kn-about-card-title">支持项目</div><div class="kn-about-support-row"><div><b id="kn-about-stars">--</b><span>GitHub Stars</span></div><a class="kn-google-btn primary" href="' + GITHUB_REPO_URL + '" target="_blank" rel="noopener noreferrer">给仓库点 Star</a></div><div class="kn-about-small">点击后会打开 GitHub 仓库页面，请在页面右上角手动点击 Star。浏览器插件不会代替你操作账号。</div><div class="kn-about-actions"><a class="kn-google-btn" href="' + GITHUB_STARGAZERS_URL + '" target="_blank" rel="noopener noreferrer">查看支持者</a><a class="kn-google-btn" href="' + GITHUB_ISSUES_URL + '" target="_blank" rel="noopener noreferrer">提交问题</a></div></section>',
+        '<section class="kn-about-card kn-about-support-card"><div class="kn-about-card-title">支持项目</div><div class="kn-about-support-row"><div><b id="kn-about-stars">--</b><span>GitHub Stars</span></div><a class="kn-google-btn primary" href="' + GITHUB_REPO_URL + '" target="_blank" rel="noopener noreferrer">给仓库点 Star</a></div><div class="kn-about-actions"><a class="kn-google-btn" href="' + GITHUB_STARGAZERS_URL + '" target="_blank" rel="noopener noreferrer">查看支持者</a><a class="kn-google-btn" href="' + GITHUB_ISSUES_URL + '" target="_blank" rel="noopener noreferrer">提交问题</a></div></section>',
         '<section class="kn-about-card"><div class="kn-about-card-title">项目资料</div><div class="kn-about-kv"><b>仓库</b><span>' + knEsc(GITHUB_REPO) + '</span></div><div class="kn-about-kv"><b>作者</b><span>LceAn</span></div><div class="kn-about-kv"><b>许可</b><span>MIT License</span></div><div class="kn-about-kv"><b>更新源</b><span>GitHub 默认分支</span></div></section>',
       '</div>'
     ].join('');
@@ -4141,7 +4118,278 @@
 
     var dialog = document.createElement('dialog');
     dialog.id = DIALOG_ID;
-    dialog.innerHTML = '<div class="kn-dialog-content"><div class="kn-dialog-header"><div><div class="kn-dialog-title">界面设置</div><div class="kn-dialog-subtitle">安全布局：不移动第三方插件 div，不创建插件 Hub。这里集成导航分组、界面美化与背景、原生功能分类、消息转发和现代插件管理。</div></div><button type="button" class="kn-panel-btn" data-action="close">关闭</button></div><div class="kn-dialog-body"><div class="kn-settings-tabs"><button class="kn-settings-tab active" data-tab="layout" type="button">导航分组</button><button class="kn-settings-tab" data-tab="appearance" type="button">界面美化</button><button class="kn-settings-tab" data-tab="forward" type="button">消息转发</button><button class="kn-settings-tab" data-tab="plugins" type="button">插件功能</button><button class="kn-settings-tab" data-tab="about" type="button">关于</button></div><div id="kn-settings-panel-layout" class="kn-settings-panel active"><div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:12px;font-size:13px;color:rgba(255,255,255,.74);font-weight:800"><span>导航分组与模块管理</span><span style="font-size:11px;color:rgba(255,255,255,.46);font-weight:500">点击项目循环移动；电脑端可拖拽</span></div><div id="kn-settings-board" class="kn-group-board"></div><div class="kn-note">当前版本采用原地显隐：第三方 div 面板不再被移动到其他容器，避免破坏原插件结构。</div><div class="kn-settings-actions"><button type="button" class="kn-panel-btn" data-action="reset">恢复默认分组</button></div></div><div id="kn-settings-panel-appearance" class="kn-settings-panel"><div class="kn-form-grid kn-appearance-grid"><div class="kn-form-card full kn-appearance-card"><div class="kn-form-title">主题与基础</div><div class="kn-input-row"><label>模式</label><select data-appearance="themeMode"><option value="dark">夜间模式</option><option value="light">日间模式</option><option value="auto">跟随系统</option></select></div><div class="kn-input-row"><label>强调色</label><div class="kn-color-control"><input type="color" data-appearance="accentColor" aria-label="选择强调色"><input type="text" class="kn-color-hex" data-appearance="accentColor" maxlength="9" placeholder="#4E92FF"></div></div><div class="kn-field-help">支持 HEX 颜色值，例如 #3B82F6；可直接复制或手动输入。</div><div class="kn-slider-row"><label>字体缩放</label><input type="range" min="88" max="116" data-appearance="fontScale"><span class="kn-slider-value" data-value-for="fontScale">--</span></div><div class="kn-slider-row"><label>动画强度</label><input type="range" min="0" max="2" data-appearance="animationLevel"><span class="kn-slider-value" data-value-for="animationLevel">--</span></div></div><div class="kn-form-card full kn-appearance-card"><div class="kn-form-title-row"><div class="kn-form-title">视觉效果</div><div class="kn-inline-actions"><button type="button" class="kn-text-action" data-action="appearanceAllOn">全选</button><button type="button" class="kn-text-action" data-action="appearanceDefault">重置默认</button></div></div><div class="kn-visual-list"><label class="kn-check"><span>圆角卡片</span><input type="checkbox" data-appearance="enableRadius"></label><label class="kn-check"><span>悬浮阴影</span><input type="checkbox" data-appearance="enableShadow"></label><label class="kn-check"><span>胶囊按钮</span><input type="checkbox" data-appearance="enableCapsule"></label><label class="kn-check"><span>玻璃拟态</span><input type="checkbox" data-appearance="enableGlass"></label><label class="kn-check"><span>紧凑布局</span><input type="checkbox" data-appearance="enableCompact"></label><label class="kn-check"><span>动态悬停</span><input type="checkbox" data-appearance="enableHover"></label><label class="kn-check"><span>极简滚条</span><input type="checkbox" data-appearance="enableScrollbar"></label><label class="kn-check"><span>渐变标题</span><input type="checkbox" data-appearance="enableGradient"></label><label class="kn-check"><span>柔和分割线</span><input type="checkbox" data-appearance="enableSoftDivider"></label><label class="kn-check"><span>文字增强</span><input type="checkbox" data-appearance="enableReadableText"></label></div></div><div class="kn-form-card full kn-appearance-card kn-collapse-card"><div class="kn-form-title-row"><div><div class="kn-form-title compact">渐变标题</div><div class="kn-field-help local">开启“渐变标题”后，这里配置标题的起止颜色。</div></div></div><div class="kn-inline-config" data-effect-config="enableGradient"><div class="kn-input-row"><label>起点颜色</label><div class="kn-color-control"><input type="color" data-appearance="gradColor1"><input type="text" class="kn-color-hex" data-appearance="gradColor1" maxlength="9"></div></div><div class="kn-input-row"><label>终点颜色</label><div class="kn-color-control"><input type="color" data-appearance="gradColor2"><input type="text" class="kn-color-hex" data-appearance="gradColor2" maxlength="9"></div></div></div></div><div class="kn-form-card full kn-appearance-card kn-collapse-card"><div class="kn-form-title-row"><div><div class="kn-form-title compact">顶栏质感</div><div class="kn-field-help local">控制顶部栏模糊、透明度与紧凑状态。</div></div><button type="button" class="kn-panel-btn small-text" data-action="compact">切换紧凑顶栏</button></div><div class="kn-inline-config"><div class="kn-slider-row"><label>顶栏模糊</label><input type="range" min="8" max="40" data-appearance="headerBlur"><span class="kn-slider-value" data-value-for="headerBlur">--</span></div><div class="kn-slider-row"><label>顶栏透明度</label><input type="range" min="35" max="98" data-appearance="headerOpacity"><span class="kn-slider-value" data-value-for="headerOpacity">--</span></div></div></div><div class="kn-form-card full kn-appearance-card"><div class="kn-form-title">美化配置</div><div class="kn-field-help" style="margin:0 0 12px">这里只重置界面美化相关配置，不影响导航分组和插件面板归类。</div><div class="kn-settings-actions" style="margin-top:0;padding-top:0;border-top:0"><button type="button" class="kn-panel-btn" data-action="resetAppearance">恢复默认美化</button></div></div></div></div><div id="kn-settings-panel-background" class="kn-settings-panel"><div class="kn-form-grid kn-bg-card-row"><div class="kn-form-card full"><div class="kn-bg-toolbar"><div class="kn-form-title">首页背景图</div><label class="kn-check"><input type="checkbox" data-appearance="enableBackground">启用背景图</label></div><div class="kn-bg-mode-grid kn-bg-dependent" data-bg-scope="source"><label class="kn-bg-mode-option"><input type="radio" name="kn-bg-mode" value="preset" data-appearance="backgroundMode"><span><strong>使用预装背景</strong><span>从内置背景中选择，适合快速切换。</span></span></label><label class="kn-bg-mode-option"><input type="radio" name="kn-bg-mode" value="custom" data-appearance="backgroundMode"><span><strong>使用自定义 URL</strong><span>使用图片链接作为首页背景。</span></span></label></div><div class="kn-input-row kn-bg-dependent" data-bg-scope="preset"><label>预装背景</label><select data-appearance="backgroundPreset">' + presetOptions + '</select></div><div class="kn-field-help kn-bg-dependent" data-bg-scope="preset">选择预装项后立即生效；“无背景”会保留背景系统但不显示图片。</div><div class="kn-input-row kn-bg-dependent" data-bg-scope="custom"><label>自定义 URL</label><div class="kn-input-with-action"><input type="text" data-appearance="backgroundImage" placeholder="粘贴 https://.../background.jpg"><button type="button" class="kn-icon-clear" data-action="clearBackgroundUrl" title="清空自定义 URL">×</button></div></div><div class="kn-field-help kn-bg-dependent" data-bg-scope="custom">仅在选择“使用自定义 URL”时生效。建议使用 1920×1080 或更高分辨率图片。</div></div><div class="kn-form-card kn-bg-card kn-bg-dependent" data-bg-scope="effect"><div class="kn-form-title">背景遮罩</div><div class="kn-slider-row"><label>暗度</label><input type="range" min="0" max="85" data-appearance="backgroundDim"><span class="kn-slider-value" data-value-for="backgroundDim">--</span></div><div class="kn-slider-row"><label>模糊</label><input type="range" min="0" max="30" data-appearance="backgroundBlur"><span class="kn-slider-value" data-value-for="backgroundBlur">--</span></div><div class="kn-field-help" style="margin:4px 0 0">暗度控制背景遮罩透明度；模糊用于降低图片细节干扰。</div></div><div class="kn-form-card kn-bg-card kn-bg-dependent" data-bg-scope="effect"><div class="kn-form-title">背景质感</div><div class="kn-slider-row"><label>饱和度</label><input type="range" min="50" max="180" data-appearance="backgroundSaturate"><span class="kn-slider-value" data-value-for="backgroundSaturate">--</span></div><div class="kn-field-help" style="margin:4px 0 14px">饱和度用于控制背景颜色浓度，不影响页面组件本身。</div><button type="button" class="kn-panel-btn small-text" data-action="resetBackgroundSettings" style="margin-top:auto;align-self:flex-start">重置背景设置</button></div></div></div><div id="kn-settings-panel-forward" class="kn-settings-panel"><div class="kn-forward-page-head"><div class="kn-forward-head-left"><div class="kn-forward-title">消息转发</div><div class="kn-forward-desc">可读取并保存原生消息/电源转发配置；电话事件转发为本插件增强配置。</div></div><div class="kn-forward-head-actions"><span id="kn-native-forward-read-status" class="kn-forward-inline-status">未读取</span><button type="button" class="kn-google-btn primary" data-action="refreshNativeForwardConfig">读取配置</button><button type="button" class="kn-google-btn primary" data-action="saveNativeForwardConfig">保存原生配置</button><button type="button" class="kn-google-btn" data-action="testNativeForwardConfig">测试原生通道</button><button type="button" class="kn-google-btn" data-action="toggleForwardTemplates">消息模板</button><button type="button" class="kn-google-btn" data-action="openNativeSmsForward">打开原生界面</button></div></div><div class="kn-forward-grid modern"><section class="kn-forward-card native full"><div class="kn-form-title-row"><div><div class="kn-form-title">原生消息转发</div><div class="kn-field-help local">原生界面名称可能显示为“短信转发”，但实际包含短信转发和设备通电通知。本页可直接修改并保存原生配置。</div></div></div><div class="kn-native-control-grid"><label class="kn-check primary-switch"><span>启用消息转发</span><input id="kn-native-forward-enable" type="checkbox"></label><label class="kn-check primary-switch"><span>启用电源通知</span><input id="kn-native-power-enable" type="checkbox"></label><label class="kn-check primary-switch"><span>附加设备信息</span><input id="kn-native-forward-devinfo" type="checkbox"></label><div class="kn-input-row compact"><label>当前通道</label><select id="kn-native-forward-method-select"><option value="dingtalk">钉钉机器人</option><option value="smtp">SMTP 邮件</option><option value="curl">CURL 命令</option></select></div></div><div class="kn-forward-kv-grid compact-status"><div class="kn-forward-kv"><b>消息转发</b><span id="kn-native-forward-enabled">--</span></div><div class="kn-forward-kv"><b>电源通知</b><span id="kn-native-power-enabled">--</span></div><div class="kn-forward-kv"><b>当前方式</b><span id="kn-native-forward-method">--</span></div><div class="kn-forward-kv"><b>原始值</b><span id="kn-native-forward-method-raw">--</span></div><div class="kn-forward-kv full"><b>设备信息</b><span id="kn-native-forward-device-info">--</span></div></div></section><section class="kn-forward-card native" data-native-method-card="dingtalk"><div class="kn-form-title">钉钉配置</div><div class="kn-input-row compact"><label>Webhook</label><input id="kn-native-dingtalk-webhook" placeholder="https://oapi.dingtalk.com/robot/send?..." autocomplete="off"></div><div class="kn-input-row compact"><label>加密密钥</label><input id="kn-native-dingtalk-secret" placeholder="SEC... 可为空" autocomplete="off"></div><div class="kn-field-help">保存后会写入原生钉钉转发配置；测试原生通道会调用原生转发接口。</div></section><section class="kn-forward-card native" data-native-method-card="smtp"><div class="kn-form-title">SMTP 配置</div><div class="kn-native-mini-grid normalized"><div class="kn-input-row"><label>主机</label><input id="kn-native-smtp-host" placeholder="smtp.example.com"></div><div class="kn-input-row short"><label>端口</label><input id="kn-native-smtp-port" placeholder="465" inputmode="numeric"></div><div class="kn-input-row"><label>账号</label><input id="kn-native-smtp-user" placeholder="user@example.com"></div><div class="kn-input-row"><label>收件人</label><input id="kn-native-smtp-to" placeholder="to@example.com"></div><div class="kn-input-row full"><label>密码</label><input id="kn-native-smtp-pass" placeholder="SMTP 授权码 / 密码" type="password"></div></div></section><section class="kn-forward-card native" data-native-method-card="curl"><div class="kn-form-title">CURL 命令 / 模板</div><textarea id="kn-native-curl-text" class="kn-forward-textarea" placeholder="例如：curl -s -X POST ..."></textarea><div class="kn-field-help">CURL 通道会把这里的命令写入原生配置。</div></section><section id="kn-forward-template-card" class="kn-forward-card native full kn-forward-template-viewer" hidden><div class="kn-form-title-row"><div><div class="kn-form-title">消息转发信息模板</div><div class="kn-field-help local">当前通道：<span id="kn-native-template-channel">--</span>。这里展示短信、电源通知和附加设备信息的组成方式。</div></div><button type="button" class="kn-panel-btn small-text" data-action="toggleForwardTemplates">收起</button></div><div class="kn-template-grid"><div><b>短信模板</b><div id="kn-template-sms" class="kn-forward-readonly-box plain">尚未读取。</div></div><div><b>电源模板</b><div id="kn-template-power" class="kn-forward-readonly-box plain">尚未读取。</div></div><div class="full"><b>附加设备信息</b><div id="kn-template-device" class="kn-forward-readonly-box plain">尚未读取。</div></div><div class="full"><b>CURL 当前命令</b><div id="kn-template-curl-preview" class="kn-forward-readonly-box">尚未读取。</div></div></div></section><section id="kn-forward-call-card" class="kn-forward-card"><div class="kn-form-title">电话事件转发增强</div><label class="kn-check primary-switch"><span>启用电话事件转发</span><input type="checkbox" data-forward="enableCallForward"></label><div class="kn-forward-event-list"><label class="kn-check"><span>来电</span><input type="checkbox" data-forward="callIncoming"></label><label class="kn-check"><span>未接</span><input type="checkbox" data-forward="callMissed"></label><label class="kn-check"><span>接通</span><input type="checkbox" data-forward="callAnswered"></label><label class="kn-check"><span>挂断</span><input type="checkbox" data-forward="callEnded"></label></div><div class="kn-input-row"><label>转发目标</label><select data-forward="callForwardTarget"><option value="native">复用原生转发方式</option><option value="custom">独立电话转发配置</option></select></div><div class="kn-forward-status slim">关闭电话事件转发时，下方事件、模板和测试按钮会自动禁用。</div></section><section id="kn-forward-call-template-card" class="kn-forward-card"><div class="kn-form-title">电话消息模板</div><textarea class="kn-forward-textarea" data-forward="callTemplate" placeholder="例如：{event} | {number} | {time} | {duration}"></textarea><div class="kn-settings-actions local"><button type="button" class="kn-panel-btn primary" data-action="saveForwardConfig">保存电话转发</button><button type="button" class="kn-panel-btn" data-action="testForwardConfig">测试电话转发</button></div></section></div></div><div id="kn-settings-panel-plugins" class="kn-settings-panel"><div class="kn-plugin-manager-shell"><div class="kn-plugin-topbar kn-plugin-merged-head"><div class="kn-plugin-title-block"><div class="kn-plugin-title-line"><span class="kn-plugin-title">插件管理</span><span id="kn-plugin-status" class="kn-plugin-status">尚未读取插件列表。</span></div><div class="kn-plugin-desc">左侧选择与启停，右侧编辑名称和源码。保存后写入 custom head，并自动刷新页面载入新插件。</div><div class="kn-plugin-risk top">改动会写入 UFI-TOOLS custom head；修改前建议先导出备份。</div></div><div class="kn-plugin-head-right"><div class="kn-plugin-native-row"><span class="kn-native-group-label">原生</span><button type="button" class="kn-google-btn" data-action="openNativePluginFeature">插件管理</button><button type="button" class="kn-google-btn" data-action="openNativePluginStore">插件商店</button><button type="button" class="kn-google-btn" data-action="openNativePluginFiles">上传文件</button></div><div class="kn-plugin-actions" aria-label="插件全局操作"><button type="button" class="kn-plugin-tool-btn" data-plugin-action="refresh" title="重新读取插件列表"><span class="kn-tool-ico">↻</span><span class="kn-tool-text">读取</span></button><button type="button" class="kn-plugin-tool-btn" data-plugin-action="import" title="导入插件文件"><span class="kn-tool-ico">＋</span><span class="kn-tool-text">导入</span></button><button type="button" class="kn-plugin-tool-btn" data-plugin-action="export" title="导出当前插件备份"><span class="kn-tool-ico">⇩</span><span class="kn-tool-text">备份</span></button></div></div></div><input type="file" id="kn-plugin-import-file" accept=".txt,.js,.html,.htm" style="display:none"><div class="kn-plugin-layout"><aside class="kn-plugin-list-card"><div class="kn-plugin-list-head"><div class="kn-plugin-list-title-row"><div><strong>插件列表</strong><span id="kn-plugin-count">0 个插件</span></div><button type="button" id="kn-plugin-search-toggle" class="kn-plugin-search-toggle" title="搜索插件" aria-label="搜索插件">⌕</button></div><input id="kn-plugin-search" type="text" placeholder="搜索插件名称 / 源码"></div><div id="kn-plugin-list" class="kn-plugin-list"><div class="kn-plugin-empty">点击“重新读取”读取当前插件。</div></div></aside><section class="kn-plugin-editor-card"><div class="kn-plugin-editor-head"><div><strong>插件详情</strong><span id="kn-plugin-editor-state">未选择插件</span><div class="kn-plugin-editor-name-line"><span id="kn-plugin-editor-title-name" class="kn-plugin-editor-title-name">未选择插件</span><button type="button" class="kn-plugin-title-edit" data-plugin-action="beginRename" title="重命名插件" aria-label="重命名插件">' + knPluginActionIcon('edit') + '</button></div></div><div class="kn-plugin-editor-actions"><button type="button" class="kn-plugin-icon-action primary" data-plugin-action="applyEditor" title="保存插件" aria-label="保存插件">' + knPluginActionIcon('save') + '<span class="kn-action-text">保存插件</span></button><button type="button" class="kn-plugin-icon-action" data-plugin-action="copyCode" title="复制源码" aria-label="复制源码">' + knPluginActionIcon('copy') + '<span class="kn-action-text">复制源码</span></button><button type="button" class="kn-plugin-icon-action danger" data-plugin-action="deleteSelected" title="删除插件" aria-label="删除插件">' + knPluginActionIcon('trash') + '<span class="kn-action-text">删除插件</span></button></div></div><div class="kn-plugin-editor-form"><div class="kn-plugin-field kn-plugin-name-field"><label>插件名称</label><input id="kn-plugin-editor-name" type="text" placeholder="选择插件后可重命名"></div><div class="kn-plugin-code-head"><label>源码内容</label><span>轻量编辑模式</span></div><div class="kn-code-editor-wrap"><div id="kn-plugin-editor-lines" class="kn-code-lines">1</div><div class="kn-code-layer"><pre id="kn-plugin-editor-highlight" class="kn-code-highlight" aria-hidden="true"></pre><textarea id="kn-plugin-editor-code" spellcheck="false" placeholder="选择插件后显示源码"></textarea></div></div></div></section></div></div></div><div id="kn-settings-panel-about" class="kn-settings-panel"><div class="kn-about-hero"><div class="kn-about-logo">G</div><div><div class="kn-about-title">UFI WebOS 控制台</div><div class="kn-about-desc">面向 UFI-TOOLS / UFI / CPE 设备的桌面化增强控制台。核心原则：不移动第三方插件 div，不破坏原插件结构，只做安全的导航分组、原地显隐和界面增强。</div><div class="kn-about-tags"><span>Material UI</span><span>Safe Layout</span><span>UFI-TOOLS v4.x</span><span>2026 UI</span></div></div></div><div class="kn-about-grid"><div class="kn-about-card"><div class="kn-about-card-title">版本信息</div><div class="kn-about-kv"><b>当前版本</b><span id="kn-about-current-version">' + VERSION + '</span></div><div class="kn-about-kv"><b>GitHub 仓库</b><span>' + GITHUB_REPO + '</span></div><div class="kn-about-kv"><b>最新版本</b><span id="kn-about-latest-version">未检查</span></div><div class="kn-about-kv"><b>版本状态</b><span id="kn-about-version-state">点击下方按钮检查</span></div><div class="kn-about-actions"><button type="button" class="kn-google-btn primary" data-action="checkGithubVersion">检查 GitHub 版本</button><a class="kn-google-btn" href="' + GITHUB_REPO_URL + '" target="_blank" rel="noopener noreferrer">打开仓库</a><a class="kn-google-btn" href="' + GITHUB_ISSUES_URL + '" target="_blank" rel="noopener noreferrer">提交问题</a><button type="button" class="kn-google-btn" data-action="copy">导出配置</button></div><div id="kn-about-update-note" class="kn-about-update-note">将请求 GitHub Releases 最新版本；如果仓库没有 Release，会自动尝试 Tags。</div></div><div class="kn-about-card"><div class="kn-about-card-title">适配与策略</div><div class="kn-about-kv"><b>适配环境</b><span>UFI-TOOLS v4.x / 通用 UFI 设备</span></div><div class="kn-about-kv"><b>布局策略</b><span>安全原地显隐</span></div><div class="kn-about-kv"><b>插件原则</b><span>不迁移第三方 div</span></div><div class="kn-about-small">设置页采用 Google Material 风格重构：更明确的信息层级、更轻的卡片、更克制的蓝色强调和更好的小屏适配。</div></div><div class="kn-about-card"><div class="kn-about-card-title">当前能力</div><div class="kn-about-list">导航分页 · 原生功能分类 · 消息转发设置 · 现代插件管理 · 原生插件备用入口 · 插件面板分组 · 日/夜间模式 · 预设背景 · 自定义背景 · 玻璃拟态 · 圆角阴影 · 胶囊按钮 · 渐变标题 · 紧凑布局 · 扩展工具箱</div></div><div class="kn-about-card"><div class="kn-about-card-title">项目信息</div><div class="kn-about-list">项目名称：UFI WebOS 控制台<br>作者：LceAn<br>定位：面向 UFI-TOOLS 的高级桌面化管理界面<br>愿景：让插件管理、网络管理和设备状态展示更清晰、更现代、更安全。</div></div></div></div></div><div class="kn-dialog-footer"><div class="kn-footer-right only"><button type="button" class="kn-panel-btn primary" data-action="done">完成</button></div></div></div>';
+    dialog.innerHTML = [
+      '<div class="kn-dialog-content">',
+      '<div class="kn-dialog-header">',
+      '<div>',
+      '<div class="kn-dialog-title">界面设置</div>',
+      '<div class="kn-dialog-subtitle">UFI-TOOLS / F50</div></div>',
+      '<button type="button" class="kn-panel-btn" data-action="close">关闭</button></div>',
+      '<div class="kn-dialog-body">',
+      '<div class="kn-settings-tabs">',
+      '<button class="kn-settings-tab active" data-tab="layout" type="button">导航分组</button>',
+      '<button class="kn-settings-tab" data-tab="appearance" type="button">界面美化</button>',
+      '<button class="kn-settings-tab" data-tab="forward" type="button">消息转发</button>',
+      '<button class="kn-settings-tab" data-tab="plugins" type="button">插件功能</button>',
+      '<button class="kn-settings-tab" data-tab="about" type="button">关于</button></div>',
+      '<div id="kn-settings-panel-layout" class="kn-settings-panel active"><span id="kn-layout-move-status" role="status"></span>',
+      '<div id="kn-settings-board" class="kn-group-board"></div>',
+      '<button type="button" class="kn-panel-btn" data-action="reset">恢复默认分组</button></div>',
+      '<div id="kn-settings-panel-appearance" class="kn-settings-panel">',
+      '<div class="kn-form-grid kn-appearance-grid">',
+      '<div class="kn-form-card kn-appearance-card kn-theme-controls">',
+      '<div class="kn-form-title">主题与基础</div>',
+      '<div class="kn-input-row">',
+      '<label>模式</label><select data-appearance="themeMode"><option value="dark">夜间模式</option><option value="light">日间模式</option><option value="auto">跟随系统</option></select></div>',
+      '<div class="kn-input-row">',
+      '<label>强调色</label>',
+      '<div class="kn-color-control">',
+      '<input type="color" data-appearance="accentColor" aria-label="选择强调色">',
+      '<input type="text" class="kn-color-hex" data-appearance="accentColor" maxlength="9" placeholder="#4E92FF"></div></div>',
+      '<div class="kn-field-help">支持 HEX 颜色值，例如 #3B82F6；可直接复制或手动输入。</div>',
+      '<div class="kn-slider-row">',
+      '<label>字体缩放</label>',
+      '<input type="range" min="88" max="116" data-appearance="fontScale"><span class="kn-slider-value" data-value-for="fontScale">--</span></div>',
+      '<div class="kn-slider-row">',
+      '<label>动画强度</label>',
+      '<input type="range" min="0" max="2" data-appearance="animationLevel"><span class="kn-slider-value" data-value-for="animationLevel">--</span></div></div>',
+      '<div class="kn-form-card kn-appearance-card">',
+      '<div class="kn-form-title-row">',
+      '<div class="kn-form-title">视觉效果</div>',
+      '<div class="kn-inline-actions">',
+      '<button type="button" class="kn-text-action" data-action="appearanceAllOn">全选</button>',
+      '<button type="button" class="kn-text-action" data-action="appearanceDefault">重置默认</button></div></div>',
+      '<div class="kn-visual-list">',
+      '<label class="kn-check"><span>圆角卡片</span>',
+      '<input type="checkbox" data-appearance="enableRadius"></label>',
+      '<label class="kn-check"><span>悬浮阴影</span>',
+      '<input type="checkbox" data-appearance="enableShadow"></label>',
+      '<label class="kn-check"><span>胶囊按钮</span>',
+      '<input type="checkbox" data-appearance="enableCapsule"></label>',
+      '<label class="kn-check"><span>玻璃拟态</span>',
+      '<input type="checkbox" data-appearance="enableGlass"></label>',
+      '<label class="kn-check"><span>紧凑布局</span>',
+      '<input type="checkbox" data-appearance="enableCompact"></label>',
+      '<label class="kn-check"><span>动态悬停</span>',
+      '<input type="checkbox" data-appearance="enableHover"></label>',
+      '<label class="kn-check"><span>极简滚条</span>',
+      '<input type="checkbox" data-appearance="enableScrollbar"></label>',
+      '<label class="kn-check"><span>渐变标题</span>',
+      '<input type="checkbox" data-appearance="enableGradient"></label>',
+      '<label class="kn-check"><span>柔和分割线</span>',
+      '<input type="checkbox" data-appearance="enableSoftDivider"></label>',
+      '<label class="kn-check"><span>文字增强</span>',
+      '<input type="checkbox" data-appearance="enableReadableText"></label></div></div>',
+      '<div class="kn-form-card kn-appearance-card kn-collapse-card">',
+      '<div class="kn-form-title-row">',
+      '<div>',
+      '<div class="kn-form-title compact">渐变标题</div>',
+      '<div class="kn-field-help local">开启“渐变标题”后，这里配置标题的起止颜色。</div></div></div>',
+      '<div class="kn-inline-config" data-effect-config="enableGradient">',
+      '<div class="kn-input-row">',
+      '<label>起点颜色</label>',
+      '<div class="kn-color-control">',
+      '<input type="color" data-appearance="gradColor1">',
+      '<input type="text" class="kn-color-hex" data-appearance="gradColor1" maxlength="9"></div></div>',
+      '<div class="kn-input-row">',
+      '<label>终点颜色</label>',
+      '<div class="kn-color-control">',
+      '<input type="color" data-appearance="gradColor2">',
+      '<input type="text" class="kn-color-hex" data-appearance="gradColor2" maxlength="9"></div></div></div></div>',
+      '<div class="kn-form-card kn-appearance-card kn-collapse-card">',
+      '<div class="kn-form-title-row">',
+      '<div>',
+      '<div class="kn-form-title compact">顶栏质感</div>',
+      '<div class="kn-field-help local">控制顶部栏模糊、透明度与紧凑状态。</div></div>',
+      '<button type="button" class="kn-panel-btn small-text" data-action="compact">切换紧凑顶栏</button></div>',
+      '<div class="kn-inline-config">',
+      '<div class="kn-slider-row">',
+      '<label>顶栏模糊</label>',
+      '<input type="range" min="8" max="40" data-appearance="headerBlur"><span class="kn-slider-value" data-value-for="headerBlur">--</span></div>',
+      '<div class="kn-slider-row">',
+      '<label>顶栏透明度</label>',
+      '<input type="range" min="35" max="98" data-appearance="headerOpacity"><span class="kn-slider-value" data-value-for="headerOpacity">--</span></div></div></div>',
+      '<button type="button" class="kn-panel-btn" data-action="resetAppearance">恢复默认美化</button></div></div>',
+      '<div id="kn-settings-panel-background" class="kn-settings-panel">',
+      '<div class="kn-form-grid kn-bg-card-row">',
+      '<div class="kn-form-card full">',
+      '<div class="kn-bg-toolbar">',
+      '<div class="kn-form-title">壁纸</div>',
+      '<label class="kn-check"><span>启用背景图</span>',
+      '<input type="checkbox" data-appearance="enableBackground"></label></div>',
+      '<div class="kn-bg-mode-grid kn-bg-dependent" data-bg-scope="source">',
+      '<label class="kn-bg-mode-option">',
+      '<input type="radio" name="kn-bg-mode" value="preset" data-appearance="backgroundMode"><span><strong>使用预装背景</strong><span>从内置背景中选择，适合快速切换。</span></span></label>',
+      '<label class="kn-bg-mode-option">',
+      '<input type="radio" name="kn-bg-mode" value="custom" data-appearance="backgroundMode"><span><strong>使用自定义 URL</strong><span>使用图片链接作为首页背景。</span></span></label></div>',
+      '<div class="kn-input-row kn-bg-dependent" data-bg-scope="preset">',
+      '<label>预装背景</label><select data-appearance="backgroundPreset">' + presetOptions + '</select></div>',
+      '<div class="kn-field-help kn-bg-dependent" data-bg-scope="preset">选择预装项后立即生效；“无背景”会保留背景系统但不显示图片。</div>',
+      '<div class="kn-input-row kn-bg-dependent" data-bg-scope="custom">',
+      '<label>自定义 URL</label>',
+      '<div class="kn-input-with-action">',
+      '<input type="text" data-appearance="backgroundImage" placeholder="粘贴 https://.../background.jpg">',
+      '<button type="button" class="kn-icon-clear" data-action="clearBackgroundUrl" title="清空自定义 URL" aria-label="清空自定义 URL">×</button></div></div>',
+      '<div class="kn-field-help kn-bg-dependent" data-bg-scope="custom">仅在选择“使用自定义 URL”时生效。建议使用 1920×1080 或更高分辨率图片。</div></div>',
+      '<div class="kn-form-card kn-bg-card kn-bg-dependent" data-bg-scope="effect">',
+      '<div class="kn-form-title">背景遮罩</div>',
+      '<div class="kn-slider-row">',
+      '<label>暗度</label>',
+      '<input type="range" min="0" max="85" data-appearance="backgroundDim"><span class="kn-slider-value" data-value-for="backgroundDim">--</span></div>',
+      '<div class="kn-slider-row">',
+      '<label>模糊</label>',
+      '<input type="range" min="0" max="30" data-appearance="backgroundBlur"><span class="kn-slider-value" data-value-for="backgroundBlur">--</span></div>',
+      '<div class="kn-field-help" style="margin:4px 0 0">暗度控制背景遮罩透明度；模糊用于降低图片细节干扰。</div></div>',
+      '<div class="kn-form-card kn-bg-card kn-bg-dependent" data-bg-scope="effect">',
+      '<div class="kn-form-title">背景质感</div>',
+      '<div class="kn-slider-row">',
+      '<label>饱和度</label>',
+      '<input type="range" min="50" max="180" data-appearance="backgroundSaturate"><span class="kn-slider-value" data-value-for="backgroundSaturate">--</span></div>',
+      '<div class="kn-field-help" style="margin:4px 0 14px">饱和度用于控制背景颜色浓度，不影响页面组件本身。</div>',
+      '<button type="button" class="kn-panel-btn small-text" data-action="resetBackgroundSettings">重置背景设置</button></div></div></div>',
+      '<div id="kn-settings-panel-forward" class="kn-settings-panel">',
+      '<div class="kn-forward-page-head">',
+      '<div class="kn-forward-head-left">',
+      '<div class="kn-forward-title">消息转发</div></div>',
+      '<div class="kn-forward-head-actions"><span id="kn-native-forward-read-status" role="status" class="kn-forward-inline-status">未读取</span>',
+      '<button type="button" class="kn-google-btn primary" data-action="refreshNativeForwardConfig">读取配置</button>',
+      '<button type="button" class="kn-google-btn primary" data-action="saveNativeForwardConfig">保存原生配置</button>',
+      '<button type="button" class="kn-google-btn" data-action="testNativeForwardConfig">测试原生通道</button>',
+      '<button type="button" class="kn-google-btn" data-action="toggleForwardTemplates">消息模板</button>',
+      '<button type="button" class="kn-google-btn" data-action="openNativeSmsForward">打开原生界面</button></div></div>',
+      '<div class="kn-forward-grid modern">',
+      '<section class="kn-forward-card native full">',
+      '<div class="kn-form-title-row">',
+      '<div>',
+      '<div class="kn-form-title">原生消息转发</div></div></div>',
+      '<div class="kn-native-control-grid">',
+      '<label class="kn-check primary-switch"><span>启用消息转发</span>',
+      '<input id="kn-native-forward-enable" type="checkbox"></label>',
+      '<label class="kn-check primary-switch"><span>启用电源通知</span>',
+      '<input id="kn-native-power-enable" type="checkbox"></label>',
+      '<label class="kn-check primary-switch"><span>附加设备信息</span>',
+      '<input id="kn-native-forward-devinfo" type="checkbox"></label>',
+      '<div class="kn-input-row compact">',
+      '<label>当前通道</label><select id="kn-native-forward-method-select"><option value="dingtalk">钉钉机器人</option><option value="smtp">SMTP 邮件</option><option value="curl">CURL 命令</option></select></div></div>',
+      '<div class="kn-forward-kv-grid compact-status">',
+      '<div class="kn-forward-kv"><b>消息转发</b><span id="kn-native-forward-enabled">--</span></div>',
+      '<div class="kn-forward-kv"><b>电源通知</b><span id="kn-native-power-enabled">--</span></div>',
+      '<div class="kn-forward-kv"><b>当前方式</b><span id="kn-native-forward-method">--</span></div>',
+      '<div class="kn-forward-kv"><b>原始值</b><span id="kn-native-forward-method-raw">--</span></div>',
+      '<div class="kn-forward-kv full"><b>设备信息</b><span id="kn-native-forward-device-info">--</span></div></div></section>',
+      '<section class="kn-forward-card native" data-native-method-card="dingtalk">',
+      '<div class="kn-form-title">钉钉配置</div>',
+      '<div class="kn-input-row compact">',
+      '<label>Webhook</label>',
+      '<input id="kn-native-dingtalk-webhook" placeholder="https://oapi.dingtalk.com/robot/send?..." autocomplete="off"></div>',
+      '<div class="kn-input-row compact">',
+      '<label>加密密钥</label>',
+      '<input id="kn-native-dingtalk-secret" placeholder="SEC... 可为空" autocomplete="off"></div>',
+      '</section>',
+      '<section class="kn-forward-card native" data-native-method-card="smtp">',
+      '<div class="kn-form-title">SMTP 配置</div>',
+      '<div class="kn-native-mini-grid normalized">',
+      '<div class="kn-input-row">',
+      '<label>主机</label>',
+      '<input id="kn-native-smtp-host" placeholder="smtp.example.com"></div>',
+      '<div class="kn-input-row">',
+      '<label>端口</label>',
+      '<input id="kn-native-smtp-port" placeholder="465" inputmode="numeric"></div>',
+      '<div class="kn-input-row">',
+      '<label>账号</label>',
+      '<input id="kn-native-smtp-user" placeholder="user@example.com"></div>',
+      '<div class="kn-input-row">',
+      '<label>收件人</label>',
+      '<input id="kn-native-smtp-to" placeholder="to@example.com"></div>',
+      '<div class="kn-input-row full">',
+      '<label>密码</label>',
+      '<input id="kn-native-smtp-pass" placeholder="SMTP 授权码 / 密码" type="password"></div></div></section>',
+      '<section class="kn-forward-card native" data-native-method-card="curl">',
+      '<div class="kn-form-title">CURL 命令 / 模板</div>',
+      '<textarea id="kn-native-curl-text" aria-label="CURL 命令或模板" class="kn-forward-textarea" placeholder="例如：curl -s -X POST ..."></textarea>',
+      '</section>',
+      '<section id="kn-forward-template-card" class="kn-forward-card native full kn-forward-template-viewer" hidden>',
+      '<div class="kn-form-title-row">',
+      '<div>',
+      '<div class="kn-form-title">消息转发信息模板</div>',
+      '<div class="kn-field-help local">当前通道：<span id="kn-native-template-channel">--</span>。这里展示短信、电源通知和附加设备信息的组成方式。</div></div>',
+      '<button type="button" class="kn-panel-btn small-text" data-action="toggleForwardTemplates">收起</button></div>',
+      '<div class="kn-template-grid">',
+      '<div><b>短信模板</b>',
+      '<div id="kn-template-sms" class="kn-forward-readonly-box plain">尚未读取。</div></div>',
+      '<div><b>电源模板</b>',
+      '<div id="kn-template-power" class="kn-forward-readonly-box plain">尚未读取。</div></div>',
+      '<div class="full"><b>附加设备信息</b>',
+      '<div id="kn-template-device" class="kn-forward-readonly-box plain">尚未读取。</div></div>',
+      '<div class="full"><b>CURL 当前命令</b>',
+      '<div id="kn-template-curl-preview" class="kn-forward-readonly-box">尚未读取。</div></div></div></section>',
+      '<section id="kn-forward-call-card" class="kn-forward-card">',
+      '<div class="kn-form-title">电话事件转发增强</div>',
+      '<label class="kn-check primary-switch"><span>启用电话事件转发</span>',
+      '<input type="checkbox" data-forward="enableCallForward"></label>',
+      '<div class="kn-forward-event-list">',
+      '<label class="kn-check"><span>来电</span>',
+      '<input type="checkbox" data-forward="callIncoming"></label>',
+      '<label class="kn-check"><span>未接</span>',
+      '<input type="checkbox" data-forward="callMissed"></label>',
+      '<label class="kn-check"><span>接通</span>',
+      '<input type="checkbox" data-forward="callAnswered"></label>',
+      '<label class="kn-check"><span>挂断</span>',
+      '<input type="checkbox" data-forward="callEnded"></label></div>',
+      '<div class="kn-input-row">',
+      '<label>转发目标</label><select data-forward="callForwardTarget"><option value="native">复用原生转发方式</option><option value="custom">独立电话转发配置</option></select></div>',
+      '<div class="kn-forward-status slim">关闭电话事件转发时，下方事件、模板和测试按钮会自动禁用。</div></section>',
+      '<section id="kn-forward-call-template-card" class="kn-forward-card">',
+      '<div class="kn-form-title">电话消息模板</div>',
+      '<textarea class="kn-forward-textarea" data-forward="callTemplate" aria-label="电话消息模板" placeholder="例如：{event} | {number} | {time} | {duration}"></textarea>',
+      '<div class="kn-settings-actions local">',
+      '<button type="button" class="kn-panel-btn primary" data-action="saveForwardConfig">保存电话转发</button>',
+      '<button type="button" class="kn-panel-btn" data-action="testForwardConfig">测试电话转发</button></div></section></div></div>',
+      '<div id="kn-settings-panel-plugins" class="kn-settings-panel">',
+      '<div class="kn-plugin-manager-shell">',
+      '<div class="kn-plugin-topbar kn-plugin-merged-head">',
+      '<div class="kn-plugin-title-block">',
+      '<div class="kn-plugin-title-line"><span class="kn-plugin-title">插件管理</span><span id="kn-plugin-status" role="status" class="kn-plugin-status">尚未读取插件列表。</span></div></div>',
+      '<div class="kn-plugin-head-right">',
+      '<div class="kn-plugin-native-row"><span class="kn-native-group-label">原生</span>',
+      '<button type="button" class="kn-google-btn" data-action="openNativePluginFeature">插件管理</button>',
+      '<button type="button" class="kn-google-btn" data-action="openNativePluginStore">插件商店</button>',
+      '<button type="button" class="kn-google-btn" data-action="openNativePluginFiles">上传文件</button></div>',
+      '<div class="kn-plugin-actions" aria-label="插件全局操作">',
+      '<button type="button" class="kn-plugin-tool-btn" data-plugin-action="refresh" title="重新读取插件列表"><span class="kn-tool-ico">↻</span><span class="kn-tool-text">读取</span></button>',
+      '<button type="button" class="kn-plugin-tool-btn" data-plugin-action="import" title="导入插件文件"><span class="kn-tool-ico">＋</span><span class="kn-tool-text">导入</span></button>',
+      '<button type="button" class="kn-plugin-tool-btn" data-plugin-action="export" title="导出当前插件备份"><span class="kn-tool-ico">⇩</span><span class="kn-tool-text">备份</span></button></div></div></div>',
+      '<input type="file" id="kn-plugin-import-file" accept=".txt,.js,.html,.htm" style="display:none">',
+      '<div class="kn-plugin-layout">',
+      '<aside class="kn-plugin-list-card">',
+      '<div class="kn-plugin-list-head">',
+      '<div class="kn-plugin-list-title-row">',
+      '<div><strong>插件列表</strong><span id="kn-plugin-count" role="status">0 个插件</span></div>',
+      '<button type="button" id="kn-plugin-search-toggle" class="kn-plugin-search-toggle" title="搜索插件" aria-label="搜索插件">⌕</button></div>',
+      '<input id="kn-plugin-search" aria-label="搜索插件名称或源码" type="text" placeholder="搜索插件名称 / 源码"></div>',
+      '<div id="kn-plugin-list" class="kn-plugin-list">',
+      '<div class="kn-plugin-empty">点击“重新读取”读取当前插件。</div></div></aside>',
+      '<section class="kn-plugin-editor-card">',
+      '<div class="kn-plugin-editor-head">',
+      '<div><strong>插件详情</strong><span id="kn-plugin-editor-state">未选择插件</span>',
+      '<div class="kn-plugin-editor-name-line"><span id="kn-plugin-editor-title-name" class="kn-plugin-editor-title-name">未选择插件</span>',
+      '<button type="button" class="kn-plugin-title-edit" data-plugin-action="beginRename" title="重命名插件" aria-label="重命名插件">' + knPluginActionIcon('edit') + '</button></div></div>',
+      '<div class="kn-plugin-editor-actions">',
+      '<button type="button" class="kn-plugin-icon-action primary" data-plugin-action="applyEditor" title="保存插件" aria-label="保存插件">' + knPluginActionIcon('save') + '<span class="kn-action-text">保存插件</span></button>',
+      '<button type="button" class="kn-plugin-icon-action" data-plugin-action="copyCode" title="复制源码" aria-label="复制源码">' + knPluginActionIcon('copy') + '<span class="kn-action-text">复制源码</span></button>',
+      '<button type="button" class="kn-plugin-icon-action danger" data-plugin-action="deleteSelected" title="删除插件" aria-label="删除插件">' + knPluginActionIcon('trash') + '<span class="kn-action-text">删除插件</span></button></div></div>',
+      '<div class="kn-plugin-editor-form">',
+      '<div class="kn-plugin-field kn-plugin-name-field">',
+      '<label for="kn-plugin-editor-name">插件名称</label>',
+      '<input id="kn-plugin-editor-name" type="text" placeholder="选择插件后可重命名"></div>',
+      '<div class="kn-plugin-code-head">',
+      '<label for="kn-plugin-editor-code">源码内容</label><span>轻量编辑模式</span></div>',
+      '<div class="kn-code-editor-wrap">',
+      '<div id="kn-plugin-editor-lines" aria-hidden="true" class="kn-code-lines">1</div>',
+      '<div class="kn-code-layer"><pre id="kn-plugin-editor-highlight" class="kn-code-highlight" aria-hidden="true"></pre>',
+      '<textarea id="kn-plugin-editor-code" wrap="off" spellcheck="false" placeholder="选择插件后显示源码"></textarea></div></div></div></section></div></div></div>',
+      '<div id="kn-settings-panel-about" class="kn-settings-panel"></div></div></div>'
+    ].join('');
 
     enhanceAboutPanel(dialog);
     enhanceSettingsInteractionMarkup(dialog);
@@ -4151,7 +4399,7 @@
 
     dialog.addEventListener('click', function (e) { if (e.target === dialog) closeSettingsDialog(); });
     dialog.querySelector('[data-action="close"]').onclick = closeSettingsDialog;
-    dialog.querySelector('[data-action="done"]').onclick = closeSettingsDialog;
+    dialog.addEventListener('close', function () { maskForwardSecrets(dialog); });
     var compactBtn = dialog.querySelector('[data-action="compact"]'); if (compactBtn) compactBtn.onclick = function () { state.config.compactHeader = !state.config.compactHeader; saveConfig(); updateNavButtons(); };
     var copyBtn = dialog.querySelector('[data-action="copy"]'); if (copyBtn) copyBtn.onclick = exportConfig;
     var resetBtn = dialog.querySelector('[data-action="reset"]'); if (resetBtn) resetBtn.onclick = resetLayout;
@@ -4187,14 +4435,14 @@
       btn.onclick = function () { toggleForwardTemplateViewer(); };
     });
     var nativeMethodSelect = dialog.querySelector('#kn-native-forward-method-select');
-    if (nativeMethodSelect) nativeMethodSelect.onchange = function () { setNativeForwardMethodUI(nativeMethodSelect.value); };
+    if (nativeMethodSelect) nativeMethodSelect.onchange = function () { maskForwardSecrets(dialog); setNativeForwardMethodUI(nativeMethodSelect.value); };
     var saveForwardBtn = dialog.querySelector('[data-action="saveForwardConfig"]');
     if (saveForwardBtn) saveForwardBtn.onclick = function () { saveForwardConfig(getForwardConfig()); if (typeof createToast === 'function') createToast('电话转发配置已保存', 'green'); };
     var testForwardBtn = dialog.querySelector('[data-action="testForwardConfig"]');
     if (testForwardBtn) testForwardBtn.onclick = triggerForwardConfigTest;
     bindForwardControls(dialog);
     knPluginBindManager(dialog);
-    setTimeout(function () { if (!knPluginManager.loaded) knPluginRefresh(); }, 60);
+    knPluginSetBusy(false);
     var clearBgUrlBtn = dialog.querySelector('[data-action="clearBackgroundUrl"]');
     if (clearBgUrlBtn) clearBgUrlBtn.onclick = function () { state.config.appearance.backgroundImage = ''; state.config.appearance.backgroundMode = 'custom'; saveConfig(); bindAppearanceControls(); applyAppearance(); };
     var resetBgBtn = dialog.querySelector('[data-action="resetBackgroundSettings"]');
@@ -4211,6 +4459,7 @@
       applyAppearance();
     };
     ensureWebOSSettingsPanel(dialog);
+    mergeBackgroundSettingsIntoAppearance(dialog);
     enhanceSettingsShell(dialog);
     Array.prototype.slice.call(dialog.querySelectorAll('.kn-settings-tab')).forEach(function (btn) {
       btn.onclick = function () { switchSettingsTab(btn.getAttribute('data-tab')); };
@@ -4274,7 +4523,6 @@
       merged = document.createElement('div');
       merged.id = 'kn-appearance-background-section';
       merged.className = 'kn-appearance-background-section kn-form-card full kn-appearance-card';
-      merged.innerHTML = '<div class="kn-form-title-row kn-merged-bg-title"><div><div class="kn-form-title compact">首页背景</div><div class="kn-field-help local">背景图、预装背景、自定义 URL、遮罩、模糊和饱和度已并入界面美化。</div></div></div>';
       while (backgroundPanel.firstChild) merged.appendChild(backgroundPanel.firstChild);
       appearanceGrid.appendChild(merged);
     }
@@ -4303,14 +4551,14 @@
 
   function knFunctionCenterInferSelectLabel(sel) {
     if (!sel) return '选择项';
-    var id = String(sel.id || sel.name || sel.className || '').toLowerCase();
-    var opts = Array.prototype.slice.call(sel.options || []).map(function (o) { return clean(o.textContent || o.value || ''); }).join(' / ');
-    var selected = sel.options && sel.options[sel.selectedIndex] ? clean(sel.options[sel.selectedIndex].textContent || sel.value || '') : clean(sel.value || '');
-    if (/sim/.test(id) || /SIM/i.test(opts + selected)) return selected || 'SIM 选择';
-    if (/lang|language/.test(id) || /中文|english|语言/i.test(opts + selected)) return selected || '语言';
-    if (/usb/.test(id) || /USB|上网/i.test(opts + selected)) return selected || 'USB 上网';
-    if (/net|mode|network|5g|4g|3g/.test(id) || /5G|4G|3G|网络模式/i.test(opts + selected)) return selected || '网络模式';
-    return selected || clean(sel.getAttribute('title') || sel.getAttribute('aria-label') || '') || '选择项';
+    var id = String(sel.id || sel.name || '').toLowerCase();
+    var opts = Array.prototype.map.call(sel.options || [], function (o) { return clean(o.textContent || o.value || ''); }).join(' / ');
+    if (/lang/.test(id) || /中文|english|语言/i.test(opts)) return '语言';
+    if (/运营商|移动|联通|电信|广电/.test(opts) || /operator|carrier/.test(id)) return '运营商';
+    if (/SIM\s*\d/i.test(opts) || /sim/.test(id)) return 'SIM 卡';
+    if (/USB|RNDIS|CDC-ECM/i.test(opts) || /usb/.test(id)) return 'USB 上网';
+    if (/5G|4G|3G|网络模式/i.test(opts) || /network|netmode/.test(id)) return '网络模式';
+    return clean(sel.getAttribute('aria-label') || sel.getAttribute('title') || sel.name || '') || '选择项';
   }
 
   function knFunctionCenterIsDialogControl(el) {
@@ -4378,7 +4626,8 @@
     if (!dialog) return;
     var panel = dialog.querySelector('#kn-settings-panel-appearance');
     if (!panel) return;
-    var grid = panel.querySelector('.kn-appearance-grid') || panel.querySelector('.kn-form-grid') || panel;
+    var grid = panel.querySelector('.kn-theme-controls');
+    if (!grid) return;
     var nativeSelect = knFunctionCenterFindNativeLanguageSelect();
     if (!nativeSelect) {
       var old = panel.querySelector('#kn-appearance-language-card');
@@ -4390,11 +4639,9 @@
     if (!card) {
       card = document.createElement('div');
       card.id = 'kn-appearance-language-card';
-      card.className = 'kn-form-card full kn-appearance-card kn-native-language-card';
-      card.innerHTML = '<div class="kn-form-title-row"><div><div class="kn-form-title compact">界面语言</div><div class="kn-field-help local">这里复用原系统语言选择项，变更会同步到原生语言控件。</div></div></div><div class="kn-input-row"><label>语言</label><select id="kn-appearance-native-language"></select></div>';
-      var cards = grid.children ? Array.prototype.slice.call(grid.children) : [];
-      if (cards.length > 0) grid.insertBefore(card, cards[1] || null);
-      else grid.appendChild(card);
+      card.className = 'kn-input-row';
+      card.innerHTML = '<label for="kn-appearance-native-language">语言</label><select id="kn-appearance-native-language"></select>';
+      grid.insertBefore(card, grid.querySelector('.kn-input-row'));
     }
 
     var sel = card.querySelector('#kn-appearance-native-language');
@@ -4986,8 +5233,13 @@
         var btn = document.createElement('button');
         btn.className = 'kn-settings-tab';
         btn.type = 'button';
+        btn.id = 'kn-settings-tab-functions';
         btn.setAttribute('data-tab', 'functions');
-        btn.textContent = '功能中心';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-controls', 'kn-settings-panel-functions');
+        btn.setAttribute('aria-selected', 'false');
+        btn.tabIndex = -1;
+        btn.innerHTML = settingsIcon('functions') + '<span>功能中心</span>';
         tabs.insertBefore(btn, layoutTab ? layoutTab.nextSibling : tabs.firstChild);
       }
       Array.prototype.slice.call(tabs.querySelectorAll('.kn-settings-tab')).forEach(function (btn) {
@@ -5006,24 +5258,40 @@
     var ref = layoutPanel ? layoutPanel.nextSibling : (parent ? parent.firstChild : null);
     var functionPanel = document.createElement('div');
     functionPanel.id = 'kn-settings-panel-functions';
+    functionPanel.setAttribute('role', 'tabpanel');
+    functionPanel.setAttribute('aria-labelledby', 'kn-settings-tab-functions');
     functionPanel.className = 'kn-settings-panel kn-function-center-page';
     functionPanel.innerHTML = '<div class="kn-function-center-shell"><div class="kn-function-center-head"><div><div class="kn-function-center-title">功能中心</div><div class="kn-function-center-desc">原生功能入口</div></div><div class="kn-fc-category-nav" role="tablist" aria-label="功能分类"></div></div><div class="kn-fc-category-stage"></div></div>';
     if (parent) parent.insertBefore(functionPanel, ref);
     var categoryNav = functionPanel.querySelector('.kn-fc-category-nav');
     var categoryStage = functionPanel.querySelector('.kn-fc-category-stage');
+    categoryNav.onkeydown = function (event) {
+      var current = event.target.closest('[data-fc-category]');
+      var buttons = Array.prototype.slice.call(categoryNav.querySelectorAll('[data-fc-category]'));
+      var key = { ArrowLeft: 'ArrowUp', ArrowRight: 'ArrowDown' }[event.key] || event.key;
+      var index = getSettingsTabTarget(key, buttons.indexOf(current), buttons.length);
+      if (index < 0) return;
+      event.preventDefault();
+      buttons[index].click();
+      buttons[index].focus();
+    };
     FUNCTION_CENTER_GROUPS.forEach(function (g) {
       var id = 'kn-settings-panel-fc-' + g.key;
       var panel = document.createElement('div');
       panel.id = id;
       panel.className = 'kn-fc-category-panel kn-fc-direct-panel';
       panel.setAttribute('data-fc-panel', g.key);
-      panel.innerHTML = '<div class="kn-fc-direct-shell"><div class="kn-fc-head"><div><div class="kn-fc-title">' + knEsc(g.label) + '</div></div><input class="kn-fc-search" type="search" placeholder="搜索当前分类" aria-label="搜索当前分类"><button type="button" class="kn-google-btn" data-action="refreshFunctionCenter" data-fc-refresh="' + g.key + '" aria-label="重新汇总" title="重新汇总">' + settingsIcon('refresh') + '</button></div><div class="kn-fc-body"><section class="kn-fc-card"><div class="kn-fc-card-title"><span>可用功能</span><span class="kn-fc-native-count">0</span></div><div class="kn-fc-native-grid"></div></section><aside class="kn-fc-card"><div class="kn-fc-card-title"><span>相关操作</span></div><div class="kn-fc-enhanced"></div></aside></div></div>';
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', 'kn-fc-tab-' + g.key);
+      panel.innerHTML = '<div class="kn-fc-direct-shell"><div class="kn-fc-head"><div class="kn-fc-title">可用功能 <span class="kn-fc-native-count" role="status"></span></div><input class="kn-fc-search" type="search" placeholder="搜索当前分类" aria-label="搜索当前分类"><button type="button" class="kn-google-btn" data-action="refreshFunctionCenter" data-fc-refresh="' + g.key + '" aria-label="重新汇总" title="重新汇总">' + settingsIcon('refresh') + '</button></div><div class="kn-fc-body"><section class="kn-fc-card"><div class="kn-fc-select-grid"></div><div class="kn-fc-native-grid"></div></section><aside class="kn-fc-card"><div class="kn-fc-card-title"><span>相关操作</span></div><div class="kn-fc-enhanced"></div></aside></div></div>';
       if (categoryStage) categoryStage.appendChild(panel);
       if (categoryNav) {
         var categoryBtn = document.createElement('button');
         categoryBtn.type = 'button';
         categoryBtn.className = 'kn-fc-category-btn';
         categoryBtn.setAttribute('role', 'tab');
+        categoryBtn.id = 'kn-fc-tab-' + g.key;
+        categoryBtn.setAttribute('aria-controls', id);
         categoryBtn.setAttribute('data-fc-category', g.key);
         categoryBtn.textContent = g.label;
         categoryBtn.onclick = function () { switchSettingsTab('fc-' + g.key); };
@@ -5336,10 +5604,15 @@
     var query = clean(functionCenterState.search || '').toLowerCase();
     var items = (grouped[key] || []).filter(function (item) {
       if (!query) return true;
-      return item.label.toLowerCase().indexOf(query) !== -1;
+      return item.label.toLowerCase().indexOf(query) !== -1 || item.type === 'select' &&
+        Array.prototype.some.call(item.el.options || [], function (opt) {
+          return clean(opt.textContent || opt.value || '').toLowerCase().indexOf(query) !== -1;
+        });
     });
     var countEl = panel.querySelector('.kn-fc-native-count');
     if (countEl) countEl.textContent = items.length + ' 个';
+    var fields = panel.querySelector('.kn-fc-select-grid');
+    if (fields) fields.textContent = '';
     var grid = panel.querySelector('.kn-fc-native-grid');
     if (grid) {
       grid.innerHTML = '';
@@ -5359,11 +5632,15 @@
             Array.prototype.slice.call(item.el.options || []).forEach(function (opt) {
               var o = document.createElement('option');
               o.value = opt.value;
-              o.textContent = opt.textContent || opt.value;
+              o.textContent = clean(opt.textContent || opt.value).replace(/^USB\s*上网\s*[:：]\s*/i, '');
+              o.disabled = opt.disabled;
+              o.hidden = opt.hidden;
               sel.appendChild(o);
             });
             sel.value = item.el.value;
+            sel.disabled = item.el.disabled;
             sel.onchange = function () {
+              if (item.el.disabled) { sel.value = item.el.value; sel.disabled = true; return; }
               item.el.value = sel.value;
               try { item.el.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
               try { item.el.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
@@ -5371,7 +5648,7 @@
             };
             wrap.appendChild(span);
             wrap.appendChild(sel);
-            grid.appendChild(wrap);
+            (fields || grid).appendChild(wrap);
           } else {
             if (knFunctionCenterShouldKeepSettingsOpen(item.label, key)) {
               var directNative = knFunctionCenterMountDirectNativeButton(item.el, item.label, key);
@@ -5421,6 +5698,7 @@
     if (!dialog) return;
     var valid = FUNCTION_CENTER_GROUPS.some(function (group) { return group.key === key; });
     if (!valid) key = FUNCTION_CENTER_GROUPS[0].key;
+    if (functionCenterState.active !== key) functionCenterState.search = '';
     functionCenterState.active = key;
     Array.prototype.slice.call(dialog.querySelectorAll('[data-fc-category]')).forEach(function (btn) {
       var active = btn.getAttribute('data-fc-category') === key;
@@ -5443,9 +5721,10 @@
     } else if (tab === 'functions') {
       activateFunctionCenterCategory(functionCenterState.active, dialog);
     }
-    if (tab === 'plugins' && !knPluginManager.loaded) setTimeout(knPluginRefresh, 30);
+    if (tab === 'plugins' && !knPluginManager.loaded) knPluginRefresh();
     if (tab === 'about') setTimeout(function () { checkGithubVersion({ quiet: true }); }, 30);
     var previousTab = dialog.getAttribute('data-settings-tab') || '';
+    if (previousTab === 'forward' && tab !== previousTab) maskForwardSecrets(dialog);
     dialog.setAttribute('data-settings-tab', tab);
     dialog.classList.toggle('kn-settings-plugin-active', tab === 'plugins');
     Array.prototype.slice.call(dialog.querySelectorAll('.kn-settings-tab')).forEach(function (btn) {
@@ -5524,6 +5803,7 @@
     Array.prototype.slice.call(document.querySelectorAll('[data-bg-scope]')).forEach(function (el) {
       var scope = el.getAttribute('data-bg-scope');
       var active = enabled;
+      el.hidden = !enabled || (scope === 'preset' || scope === 'custom') && mode !== scope;
       if (scope === 'preset') active = enabled && mode === 'preset';
       if (scope === 'custom') active = enabled && mode === 'custom';
       el.classList.toggle('is-disabled', !active);
@@ -8336,14 +8616,16 @@
   function findNativeActionButton(action) {
     var meta = getNativeActionMeta(action);
     if (!meta) return null;
-    if (state[meta.cacheKey] && document.documentElement.contains(state[meta.cacheKey])) return state[meta.cacheKey];
+    // WebOS exposes controls with the same text as the firmware. Never adopt our own UI.
+    function isSource(el) {
+      return el && !(el.closest && el.closest('#' + HEADER_ID + ',#' + DIALOG_ID + ',#' + HOME_DASHBOARD_ID));
+    }
+    var cached = state[meta.cacheKey];
+    if (isSource(cached) && document.documentElement.contains(cached)) return cached;
 
     var list = Array.prototype.slice.call(document.querySelectorAll('button, input[type="button"], input[type="submit"], [role="button"], .btn'));
     var candidates = list.filter(function (el) {
-      if (!el) return false;
-      if (el.closest && el.closest('#' + HEADER_ID)) return false;
-      if (el.id === HEADER_ID || el.id === DIALOG_ID) return false;
-      return scoreNativeActionCandidate(el, meta) > -9999;
+      return isSource(el) && scoreNativeActionCandidate(el, meta) > -9999;
     }).sort(function (a, b) {
       return scoreNativeActionCandidate(b, meta) - scoreNativeActionCandidate(a, meta);
     });
@@ -9144,7 +9426,7 @@
     });
   }
 
-  function openSettingsDialog() { var d = document.getElementById(DIALOG_ID); if (!d) return; mergeBackgroundSettingsIntoAppearance(d); renderSettingsZones(); bindAppearanceControls(); ensureAppearanceLanguageControl(d); if (typeof d.showModal === 'function' && !d.open) d.showModal(); }
+  function openSettingsDialog() { var d = document.getElementById(DIALOG_ID); if (!d) return; renderSettingsZones(); bindAppearanceControls(); ensureAppearanceLanguageControl(d); if (typeof d.showModal === 'function' && !d.open) d.showModal(); }
   function closeSettingsDialog() { var d = document.getElementById(DIALOG_ID); if (d && typeof d.close === 'function' && d.open) d.close(); }
   function resetLayout() { if (!confirm('确认恢复默认分组吗？')) return; var oldAppearance = clone(state.config.appearance); state.config = normalizeConfig(null); state.config.appearance = oldAppearance; saveConfig(); renderSettingsZones(); updateNavButtons(); scheduleClassify(); setLayoutMoveStatus('已恢复默认分组', 'ok'); }
   function exportConfig() { var text = JSON.stringify(state.config, null, 2); try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text); if (typeof createToast === 'function') createToast('配置已复制', 'pink'); return; } } catch (err) {} console.log('[KanoWebOS] config:', text); prompt('复制配置', text); }
@@ -9164,7 +9446,7 @@
     injectHeaderMobileNetworkCapsuleFixCSS();
     injectHeaderNetworkPopoverPortalCSS();
     injectGoogleSettingsCSS();
-    injectModernPluginManagerCSS();
+    injectForwardBaseCSS();
     injectAppearanceCSS();
     buildHeader(container);
     buildHomePage(container);

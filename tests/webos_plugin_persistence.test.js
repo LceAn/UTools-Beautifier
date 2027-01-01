@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const sourcePath = path.join(__dirname, '..', 'Web重构_v26.18.1.js');
+const sourcePath = path.join(__dirname, '..', 'Web重构_v26.19.0.js');
 const source = fs.readFileSync(sourcePath, 'utf8');
 const start = source.indexOf('  function knPluginGetBaseURL');
 const end = source.indexOf('  function knPluginMakeId');
@@ -67,6 +67,48 @@ async function main() {
 
   fetchImpl = async () => response('');
   await assert.rejects(sandbox.knPluginGetCustomHead(), /空内容/);
+
+  const status = {}, layout = { setAttribute() {} };
+  const buttons = ['refresh', 'import', 'export'].map(action => ({ getAttribute: () => action }));
+  const panel = { querySelector: () => layout, querySelectorAll: () => buttons };
+  Object.assign(sandbox, {
+    document: { getElementById: id => id === 'kn-plugin-status' ? status : panel },
+    knPluginManager: { loaded: false, busy: false },
+    knPluginParse: () => ({ plugins: [], extras: '' }),
+    knPluginRenderAll() {},
+    knPluginToast() {},
+    getStoredLoginState: () => true,
+    knPluginSerialize: () => 'plugin-source',
+  });
+  function loadBlock(first, last) {
+    const i = source.indexOf(first), j = source.indexOf(last, i);
+    assert.ok(i >= 0 && j > i);
+    vm.runInContext(source.slice(i, j), sandbox);
+  }
+  loadBlock('  function knPluginShortStatus(', '  function knPluginFilteredList(');
+  loadBlock('  async function knPluginRefresh()', '  function knPluginValidateName(');
+  loadBlock('  async function knPluginCommit(', '  async function knPluginSaveCurrent(');
+  sandbox.knPluginSetBusy(false);
+  assert.deepEqual(buttons.map(b => b.disabled), [false, true, true]);
+  assert.equal(await sandbox.knPluginCommit(), false);
+  assert.doesNotMatch(source, /setTimeout\(.*knPluginRefresh/);
+  let requests = 0;
+  fetchImpl = async () => { requests++; return response('{"text":"plugin-source"}'); };
+  const firstRead = sandbox.knPluginRefresh();
+  assert.equal(layout.inert, true);
+  assert.ok(buttons.every(b => b.disabled));
+  await Promise.all([firstRead, sandbox.knPluginRefresh()]);
+  assert.equal(requests, 1);
+  assert.equal(layout.inert, false);
+  assert.ok(buttons.every(b => !b.disabled));
+  const write = sandbox.knPluginCommit();
+  assert.equal(await sandbox.knPluginCommit(), false);
+  assert.equal(await write, true);
+  assert.equal(requests, 3, 'a single POST followed by one readback');
+  assert.equal(layout.inert, false);
+  const warning = '保存失败：保存接口未确认成功，且回读校验未通过';
+  sandbox.knPluginSetStatus(warning, 'error');
+  assert.equal(status.textContent, warning);
 
   console.log('webos plugin persistence tests: ok');
 }

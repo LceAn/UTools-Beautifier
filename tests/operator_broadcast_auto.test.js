@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(path.join(__dirname, '..', '运营商信息_V1.5.0.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '..', '运营商信息_V1.5.1.js'), 'utf8');
 const helperStart = source.indexOf('  function clean');
 const helperEnd = source.indexOf('  function firstValue');
 const urlStart = source.indexOf('  function getBroadcastApiUrls');

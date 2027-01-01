@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(path.join(__dirname, '..', 'Web重构_v26.18.1.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '..', 'Web重构_v26.19.0.js'), 'utf8');
 class Element {
   constructor(label, dialog = false, tag = 'BUTTON') {
     this.innerText = this.textContent = label;
@@ -50,13 +50,30 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 for (const [begin, end] of [
-  ['  function knFunctionCenterIsDialogControl', '  function knFunctionCenterFindNativeLanguageSelect'],
+  ['  function knFunctionCenterInferSelectLabel', '  function knFunctionCenterFindNativeLanguageSelect'],
   ['  function knFunctionCenterGetSourceElements', '  function knFunctionCenterGetItems'],
   ['  function hideHomeFunctionListButtons', '  function ensureFunctionCenterPanel'],
+  ['  function getNativeActionMeta(', '  function findNativeLoginButton('],
 ]) {
   const start = source.indexOf(begin), finish = source.indexOf(end, start);
   assert.ok(start >= 0 && finish > start);
   vm.runInContext(source.slice(start, finish), sandbox);
+}
+for (const [title, options] of [
+  ['网络模式', ['5G/4G/3G', '5G SA', '仅4G']],
+  ['USB 上网', ['USB上网:自动', 'RNDIS', 'CDC-ECM']],
+  ['运营商', ['移动', '电信', '联通', '外置']],
+  ['SIM 卡', ['SIM1', 'SIM2']],
+  ['语言', ['中文', 'English']],
+]) {
+  const select = new Element('', false, 'SELECT');
+  select.options = options.map(textContent => ({ textContent }));
+  for (const [index, value] of options.entries()) {
+    select.selectedIndex = index;
+    select.value = value;
+    assert.equal(sandbox.knFunctionCenterElementLabel(select), title);
+  }
+  if (title !== '语言') assert.equal(sandbox.knFunctionCenterClassify(title, select), 'network');
 }
 assert.equal(sandbox.knFunctionCenterShouldSuppress(sms.innerText, sms), true, 'the SMS preview reproduces the old label-matching bug');
 for (let i = 0; i < 3; i++) sandbox.hideHomeFunctionListButtons();
@@ -70,4 +87,14 @@ assert.ok(!sources.includes(sms));
 assert.ok(!sources.includes(otherDialog));
 assert.ok(sources.includes(nativeRestart));
 assert.ok(sources.includes(directNative), 'explicitly adopted native controls in settings must remain discoverable');
+const ownTab = new Element('插件管理', true);
+ownTab.closest = selector => selector.includes('#settings') ? ownTab : null;
+const firmwareButton = new Element('插件功能');
+sandbox.state = { nativePluginFeatureBtn: ownTab };
+sandbox.isElementVisibleEnough = () => true;
+sandbox.document.documentElement = { contains: () => true };
+sandbox.document.querySelectorAll = () => [ownTab];
+assert.equal(sandbox.findNativeActionButton('pluginFeature'), null, 'a missing firmware button must not hide our own tab');
+sandbox.document.querySelectorAll = () => [ownTab, firmwareButton];
+assert.equal(sandbox.findNativeActionButton('pluginFeature'), firmwareButton);
 console.log('webos native control scope tests: ok');
