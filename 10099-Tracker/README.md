@@ -21,7 +21,7 @@
 没有安装 Docker 时，直接运行最省事：
 
 ```bash
-cd /Users/lcean/Documents/F50/10099-Tracker
+cd 10099-Tracker
 chmod +x run-native.sh
 ./run-native.sh
 ```
@@ -75,7 +75,9 @@ docker compose down
 http://127.0.0.1:8000/traffic?details=1
 ```
 
-在 UFI-TOOLS 页面控制台中显式启用：
+打开 **运营商信息 → 查询设置 → 广电查询服务**，填写查询接口地址并保存。地址变更未保存时，可选「撤销修改」恢复原值。清空地址并保存即可停用可选服务，设备短信仍然自动同步。
+
+也可以通过插件提供的 JavaScript 接口进行配置：
 
 ```js
 window.KanoOperatorInfo.setBroadcastApiUrl('http://<服务主机>:8000/traffic?details=1');

@@ -17,7 +17,7 @@
 ## 仓库层面
 
 - 插件版本号与 CHANGELOG 条目建立对应关系（每个插件独立小节）。
-- 发布方式评估：利用 GitHub Release 附件托管可下载插件版本，README 直链。
+- [x] GitHub Release 提供独立 TXT、合集 ZIP 和 SHA-256 校验清单，中英文 README 提供下载入口（v1.5.0）。
 
 ## 兼容性
 

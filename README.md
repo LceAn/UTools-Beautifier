@@ -1,155 +1,77 @@
 # UTools-Beautifier
 
-> Userscript plugin collection for the ZTE F50 UFI-TOOLS web console.
+**English** · [简体中文](README.zh-CN.md)　|　[Latest release](https://github.com/LceAn/UTools-Beautifier/releases/latest) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/LceAn/UTools-Beautifier/issues)
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![UFI-TOOLS v4.0.0](https://img.shields.io/badge/UFI--TOOLS-v4.0.0-orange.svg)
+A dashboard for the **ZTE F50** UFI-TOOLS console. See live speeds, signal quality and system load together, or keep the stock interface and add calls, SMS or carrier usage on their own. The plugins use Chinese labels.
 
-English · [简体中文](README.zh-CN.md)
+**New here?** [Download WebOS](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/F50-WebOS-v26.19.0.txt) and follow the three steps below. For the original UI with fewer buttons, choose Organizer instead.
 
-UTools-Beautifier turns the stock UFI-TOOLS management page of a ZTE F50 portable router into a manageable, desktop-like console. It ships four independent, single-file JavaScript plugins: a full UI rebuild, a plugin organizer, a phone/SMS panel, and a carrier info workspace with official balance and data queries. Every plugin is plain JavaScript that runs in the browser, with no build step and no server component. The plugin interface is in Chinese, matching the target firmware.
+## Downloads
 
-![UTools-Beautifier overview](https://github.com/user-attachments/assets/6f04bf82-1dac-4d17-b265-4170df5a1904)
+[Bundle v1.5.0 · ZIP](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/UTools-Beautifier-v1.5.0.zip) · [SHA-256 checksums](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/SHA256SUMS.txt) · [Release notes](https://github.com/LceAn/UTools-Beautifier/releases/tag/v1.5.0)
 
-## Compare two diagnostic readings
+| Plugin | What you get | Download | Source |
+| --- | --- | --- | --- |
+| **WebOS** | Dashboard, navigation, wallpaper, message forwarding, plugin manager and diagnostics | [26.19.0 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/F50-WebOS-v26.19.0.txt) | [JS](Web重构_v26.19.0.js) |
+| **Carrier info** | Device traffic, plan allowances, monthly bills and the SMS behind each reading | [1.5.1 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/F50-Operator-v1.5.1.txt) | [JS](运营商信息_V1.5.1.js) |
+| **Phone & SMS** | Dialer, incoming calls, conversations, drafts and new messages | [1.4.1 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/F50-Phone-SMS-v1.4.1.txt) | [JS](电话与短信_V1.4.1.js) |
+| **Organizer** | Keep the stock console and sort plugin buttons into home, drawer or hidden | [1.0.2 TXT](https://github.com/LceAn/UTools-Beautifier/releases/download/v1.5.0/F50-Organizer-v1.0.2.txt) | [JS](UTools-Beautifier-V1.0.2.js) |
 
-In the WebOS network diagnostics panel, choose **设为基准**, refresh the dashboard, then review changed, new and missing readings at the top. The baseline exists only in the current dialog. Clearing it or closing the dialog discards it.
+`v1.5.0` identifies the bundle. Each plugin has its own version and works independently. Each TXT is byte-for-byte identical to the corresponding JS source. Unzip the bundle first; do not import the ZIP as a plugin.
 
-Use **导出 .md** for a Markdown report or **复制报告** for plain text. Both use the same filtered snapshot. The address section is hidden in reports, and recognizable addresses, phone numbers and long identifiers in other fields are masked. Review custom firmware text before sharing. The export works locally.
+## Install or update
 
-## Plugins
+For F50 firmware with the UFI-TOOLS 4.x plugin menu. The device used for testing runs **UFI-TOOLS 4.1.7**. No firmware flashing, build step or Docker installation is required. Calls, SMS and forwarding depend on firmware and SIM support.
 
-All four plugins are released at the repository root and are imported through the UTools page.
+1. Connect to the F50, sign in to the [local console](http://192.168.100.1:2333/) and back up your plugins under **插件功能 → 一键导出插件文件**. Use your own management address if it differs.
+2. Download one TXT above. Under **插件功能 → 添加插件**, create a text plugin, open its editor and paste the entire file, including the script markers. This also works when the stock importer rejects JS files.
+3. Save, select **提交** (submit), then refresh. For WebOS, check the version under **界面设置 → 关于**. The other plugins have their own buttons.
 
-| File | Version | What it does |
-| --- | --- | --- |
-| `Web重构_v26.18.1.js` | 26.18.1 | Rebuilds the console UI with grouped navigation, a home dashboard, themes, wallpaper and a settings center. |
-| `UTools-Beautifier-V1.0.1.js` | 1.0.1 | Organizer only: moves native plugin buttons into a toolbox drawer or hides them. |
-| `电话与短信_V1.4.1.js` | 1.4.1 | Adds a dialer and an SMS conversation panel to the console. |
-| `运营商信息_V1.5.0.js` | 1.5.0 | Separates device traffic from carrier allowances and compares usage and bills by month. |
+**Already running WebOS?** Open **界面设置 → 插件管理**, wait for the plugin count, then export a backup. Select the existing entry, replace its entire source and choose **保存插件**. Wait for readback verification and reload. Use **导入插件文件** for new plugins only: importing again adds a second entry.
 
-## Features
+> If verification fails, keep a copy of your edits and reload the plugin list to check the version actually stored. Never submit an incomplete list or a count of `?`. To roll back, restore the old source in the same entry. Do not enable two versions together.
 
-- **Rebuilt console (`Web重构`)** — grouped navigation (Home / Status / Network / System / Tools / Extensions), a signal-aware brand icon with six states (good, ok, weak, bad, offline, unknown), carrier and network-type pills, an online-status indicator, light/dark/system themes and responsive desktop, tablet and phone layouts.
-- **Home dashboard** — connection, radio metrics, live traffic and system resources on one screen; eight CPU cores with usage, frequency and temperature shown without expanding; exit IPv4/IPv6 addresses can be copied by mouse or keyboard.
-- **Wallpaper and appearance** — Bing daily image, random photography presets, CSS gradients or a custom URL, backed by translucency settings and 10+ style options.
-- **Settings center and diagnostics** — unified settings with category search, native message-forwarding configuration, plugin management, compatibility switches, a network diagnostic summary with a redacted report, and an about page that checks the latest WebOS source and stars through the same-origin proxy.
-- **Plugin organizer (`UTools-Beautifier`)** — three zones per button (visible on home, in the toolbox drawer, fully hidden); it wraps `appendChild` on the plugin container so newly added plugin buttons are routed automatically, and closes its own dialogs when another modal opens.
-- **Phone and SMS (`电话与短信`)** — adaptive keypad, call answer/hang-up, two-pane SMS threads on desktop and list/conversation switching on mobile; new messages, per-thread in-memory drafts, character count and validation; silent refresh every 15 seconds that reuses DOM nodes so reading position is kept.
-- **Carrier info (`运营商信息`)**: detects China Mobile, Unicom, Telecom and Broadnet and separates overview, monthly history, replies and settings. SMS queries to `10086`, `10010` and `10001` require confirmation. Only a matching reply counts as success.
-- **China Broadnet (10099)**: reads official SMS from the device without sending messages or trying unsupported menu commands. API requests only run when a service is configured. The plugin does not store mini-program login credentials.
+## WebOS settings and diagnostics
 
-## Quick Start
+![WebOS in dark mode with theme, appearance, title colors, header and wallpaper controls](docs/images/webos-settings.jpg)
 
-### Import through the UTools page (recommended)
+*WebOS 26.19.0 on desktop. Both screenshots use demo data.*
 
-> Importing a `.js` file directly can fail every time with an error. Create an empty text plugin and paste the code instead.
+- **Navigation (导航与页面):** Reorder modules across groups. Search settings by category or switch sections from the dropdown on small screens.
+- **Appearance (外观与背景):** Set the theme, accent color, text size and header opacity. Enable the background image to see options for the selected wallpaper source.
+- **Forwarding and plugins:** Secrets are masked again when you leave forwarding. Plugin source loads only when you open the manager. Search by filename or source and collapse search to restore the list.
+- **Diagnostics (网络诊断):** Choose **设为基准** and refresh to see added, changed or missing readings. Closing the dialog clears the baseline. **复制报告** and **导出 .md** use the same masked snapshot. Review custom firmware fields before sharing.
 
-1. Open the UTools page at `http://192.168.100.1:2333/`.
-2. Click **插件功能** (Plugin features) → **增加插件** (Add plugin).
-3. Create a new **empty text plugin** instead of importing the `.js` file.
-4. Open the new plugin in **edit mode**.
-5. Copy the entire content of the desired plugin file from the table above, paste it and save.
-6. Refresh the page; the plugin is active.
+## Carrier info
 
-### Inject from the browser console (fallback)
+![Carrier settings with sync status, optional 10099 service, SIM and network, and masked identifiers](docs/images/carrier-settings.jpg)
 
-1. Open the UTools page and press `F12`.
-2. Switch to the **Console** tab.
-3. Paste the full plugin source and press `Enter`.
+*Carrier info 1.5.1. Official SMS still syncs without a configured China Broadnet service.*
 
-### First run notes
-
-- On first load the Web plugin shows a welcome dialog that identifies the device; on non-F50 devices it recommends turning off heavy enhancements with one click.
-- The organizer remembers button placement in `localStorage` under `kano_beautifier_v1_config`; the Web plugin stores its settings under `kano_webos_config_v26_clean`.
-- After updating a plugin, reload the UTools page so the old instance is replaced.
-
-## Usage
-
-| Plugin | Entry point | Notes |
-| --- | --- | --- |
-| `Web重构_v26.18.1.js` | Header navigation and home dashboard | Exposes `window.KanoWebOS` (`openSettingsDialog`, `openNetworkDiagnostics`, `switchGroup`, `exportConfig`, `applyAppearance`, `openToolboxDrawer`, `openPhoneSms`, `destroy`, among others). Saving a plugin reads it back to verify the write. |
-| `UTools-Beautifier-V1.0.1.js` | "扩展工具" section in the function list: 收纳箱 (drawer) and 收纳设置 (settings) | Drawer holds secondary buttons; settings hosts the three-zone routing board and an about/update tab. No visual restyling. |
-| `电话与短信_V1.4.1.js` | Toolbar button or `window.KanoPhoneSMS.open()` | Public API: `open`, `close`, `dial`, `hangup`, `answer`, `refreshStatus`, `readSmsList`, `sendSms`. |
-| `运营商信息_V1.5.0.js` | Home card "运营商信息" or `window.KanoOperatorInfo.open()` | Public API also includes `refresh`, `readReplies`, `sendQuery`, `queryBroadcastApi`, `setBroadcastApiUrl`, `getBroadcastApiUrl`, `detectOperator`, `parseCarrierSms`, `destroy`. |
-
-### Reading carrier usage and bills
-
-- **用量概览 (Overview)** reuses the WebOS dashboard's monthly and daily counters, current rates and radio readings when available. Device bytes are not carrier deductions, and current rates are not a speed test. Plan and add-on balances are separate. Previous-month or day-old results are marked as historical.
-- **月度记录 (Monthly history)** uses the carrier's “as of” date when available, and the billing period for bills. Comparisons use the last explicit usage reading of the same resource in each month, which need not be the month-end total. Alerts are never added together. An exhausted pack is not zero usage. Charges and amounts due are separate.
-- **官方回执 (Replies)** supports date, keyword and category filters. Open a source message beside a value and return to the previous view. Verification message bodies are excluded from display, search and statistics.
-- **Sync** initially reads up to 500 recent device messages, filtering by sender before decoding. While the console page is running, the plugin checks the latest 24 messages every minute and reconciles the full window on changes, every five minutes and on manual refresh. Refresh does not send SMS. History depends on messages retained on the F50 and is not a separate archive.
-
-### Optional: 10099-Tracker local service
-
-The carrier plugin reads `10099` SMS directly from the F50, so no extra service is required. If you need the full resource breakdown from the China Broadnet mini-program API, the repository includes [10099-Tracker](10099-Tracker/README.md), a self-hosted proxy that caches official traffic data. The F50 firmware has no Python, Node or Docker, so run it on a trusted machine that does. The first run always requires a short-lived cURL copied from the official mini-program; the service then refreshes every 15 minutes.
-
-```bash
-cd 10099-Tracker
-./run-native.sh                 # creates .venv, installs requests, serves on port 8000
-# or
-cp .env.example .env
-docker compose up -d --build
-```
-
-Open `http://127.0.0.1:8000/`, enter the token from `data/admin_token`, paste the cURL and save. Then connect the plugin to `http://<service-host>:8000/traffic?details=1` under **运营商信息 → 查询设置 → 广电查询服务**, or from the console:
-
-```js
-window.KanoOperatorInfo.setBroadcastApiUrl('http://<service-host>:8000/traffic?details=1');
-window.KanoOperatorInfo.queryBroadcastApi(true);
-```
-
-Pass an empty string to disable the service. Never commit captured cURL, `config.json` or admin tokens.
-
-| Endpoint | Purpose |
+| Tab | How to interpret the data |
 | --- | --- |
-| `/health` | Service, auto-query, cache and authorization state |
-| `/project-version` | Read-only cache proxy for WebOS version and GitHub stars |
-| `/traffic` / `/traffic?details=1` | Cached traffic summary, optionally with per-resource details |
-| `/traffic?details=1&refresh=1` | Force an immediate refresh |
-| `/api/config`, `/api/extract-curl` | Masked config state and cURL submission (require `X-Admin-Token`) |
+| Usage (用量概览) | Router traffic counts bytes transferred. Plan allowances come from carrier replies or an authorized service. Add-ons stay separate. Current speeds are not bandwidth limits. |
+| History (月度记录) | Each month uses the last explicit reading per resource, not the sum of repeated reminders. Bills separate charges from the amount due by usage month. |
+| Replies (官方回执) | Filter by date, category or keyword and trace a reading to its original SMS. Verification code bodies are excluded from display, search and totals. |
+| Settings (查询设置) | Detect or select the carrier, review SIM and network status, and save or undo service URL changes. Leaving the tab or closing the panel masks identifiers again. |
 
-Configuration is read from `APP_PORT`, `TRAFFIC_REFRESH_SECONDS` (default 900) and `ADMIN_TOKEN`; see [10099-Tracker/README.md](10099-Tracker/README.md) for details.
+**Refresh does not send an SMS.** While the console is open, the plugin filters the latest 500 device messages for carrier replies. It checks the latest 24 every minute and rechecks the full window on changes or every five minutes. History depends on messages retained on the device. Active SMS queries for China Mobile, China Unicom and China Telecom require confirmation and may incur charges.
 
-## Project Structure
+**China Broadnet (10099)** reads existing replies automatically without sending menu numbers. For extra mini-program details, deploy [10099-Tracker](10099-Tracker/README.md) separately on a trusted host, authorize it, then save `http://<service-host>:8000/traffic?details=1` under **查询设置 → 广电查询服务**. The service refreshes every 15 minutes by default. Expired sessions require renewed authorization. Clear and save the URL to disable the integration. From another device, `127.0.0.1` means the device running the browser.
 
-```
-UTools-Beautifier/
-├── Web重构_v26.18.1.js           # Console rebuild plugin (current)
-├── UTools-Beautifier-V1.0.1.js   # Plugin organizer
-├── 电话与短信_V1.4.1.js          # Dialer + SMS threads
-├── 运营商信息_V1.5.0.js          # Carrier records and monthly comparisons
-├── 10099-Tracker/               # Optional local traffic proxy (Python / Docker)
-├── tests/                       # Node.js regression scripts
-├── CHANGELOG.md
-├── ROADMAP.md
-└── LICENSE
+<details>
+<summary>Development, testing and feedback</summary>
+
+Run from a source checkout with Node.js 20 or newer. No npm install is needed.
+
+```sh
+node --test tests/*.test.js
 ```
 
-## Testing
+With the optional service dependencies installed, run `python3 -m unittest discover -s 10099-Tracker`. Browser entry points: `window.KanoWebOS.openSettingsDialog()`, `window.KanoPhoneSMS.open()` and `window.KanoOperatorInfo.open()`.
 
-The `tests/` directory contains standalone Node.js scripts (no `npm install` needed). They load a plugin source into a `vm` sandbox with a minimal DOM stub and assert on behavior and generated markup. Run a single file from the repository root:
+Plugins run inside a signed-in device console. Install only trusted code. When [reporting a bug](https://github.com/LceAn/UTools-Beautifier/issues/new), include firmware and plugin versions, browser, viewport and steps to reproduce. Never post complete plugin backups, SMS, device identifiers, passwords, webhook URLs, authorization requests or tokens.
 
-```bash
-node tests/phone_sms.test.js
-node tests/operator_workspace.test.js
-node tests/operator_broadcast_auto.test.js
-node tests/webos_home_layout.test.js
-```
+</details>
 
-Other files in the directory follow the same pattern and print an `... : ok` line on success. For the optional proxy, run its unit tests from its own folder:
-
-```bash
-cd 10099-Tracker
-python3 -m unittest -v
-```
-
-## Documentation
-
-- [CHANGELOG.md](CHANGELOG.md) — per-plugin release history
-- [ROADMAP.md](ROADMAP.md) — planned changes for each plugin
-- [10099-Tracker/README.md](10099-Tracker/README.md) — local proxy setup and API
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+[Roadmap](ROADMAP.md) · [MIT license](LICENSE) · [10099-Tracker upstream license](10099-Tracker/UPSTREAM-LICENSE.txt)
