@@ -2,12 +2,12 @@
 (function () {
   'use strict';
 
-  var VERSION = '26.19.0-settings';
+  var VERSION = '26.19.1-settings';
   var GITHUB_REPO = 'LceAn/UTools-Beautifier';
   var GITHUB_REPO_URL = 'https://github.com/' + GITHUB_REPO;
   var GITHUB_ISSUES_URL = GITHUB_REPO_URL + '/issues/new';
   var GITHUB_STARGAZERS_URL = GITHUB_REPO_URL + '/stargazers';
-  var GITHUB_SOURCE_PATH = 'Web重构_v26.19.0.js';
+  var GITHUB_SOURCE_PATH = 'Web重构_v26.19.1.js';
   var GITHUB_CACHE_KEY = 'kano_webos_github_meta_v3';
   var GITHUB_UPDATE_DISMISS_KEY = 'kano_webos_update_dismissed_v1';
   var GITHUB_CACHE_TTL = 6 * 60 * 60 * 1000;
@@ -2458,23 +2458,34 @@
     return { raw: raw, parsed: parsed, status: res.status };
   }
 
-  async function knPluginGetCustomHead() {
+  async function knPluginGetCustomHead(verifyEmpty) {
     if (typeof getCustomHead === 'function') {
-      var t = await getCustomHead();
-      if (typeof t === 'string') return t;
-      if (t && typeof t.text === 'string') return t.text;
-      throw new Error('读取插件接口未返回源码');
+      // Some firmware builds turn a timeout into an empty string.
+      var nativeResult;
+      try { nativeResult = await getCustomHead(); } catch (e) { nativeResult = null; }
+      var source = typeof nativeResult === 'string' ? nativeResult : nativeResult && nativeResult.text;
+      if (typeof source === 'string' && /<!--\s*\[KANO_PLUGIN_START\]/.test(source)) return source;
     }
-    var res = await fetch(knPluginGetBaseURL() + '/get_custom_head?t=' + Date.now(), {
-      headers: knPluginGetHeaders(),
-      credentials: 'same-origin',
-      cache: 'no-store'
-    });
-    var response = await knPluginReadResponse(res, '读取插件');
-    if (response.parsed && typeof response.parsed.text === 'string') return response.parsed.text;
-    if (typeof response.parsed === 'string') return response.parsed;
-    if (response.raw && /\[KANO_PLUGIN_START\]/.test(response.raw)) return response.raw;
-    throw new Error('读取插件接口返回空内容，请确认设备已登录');
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 25000);
+    try {
+      var res = await fetch(knPluginGetBaseURL() + '/get_custom_head?t=' + Date.now(), {
+        headers: knPluginGetHeaders(),
+        credentials: 'same-origin',
+        cache: 'no-store',
+        signal: controller.signal
+      });
+      var response = await knPluginReadResponse(res, '读取插件');
+      var text = typeof response.parsed === 'string' ? response.parsed : response.parsed && response.parsed.text;
+      if (typeof text === 'string' && (text.trim() || verifyEmpty === true)) return text;
+      if (/^\s*</.test(response.raw) && /<!--\s*\[KANO_PLUGIN_START\]/.test(response.raw)) return response.raw;
+      throw new Error('设备返回空内容，请检查连接后重新读取');
+    } catch (error) {
+      if (controller.signal.aborted) throw new Error('读取超时，请重新读取');
+      throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
   }
 
   async function knPluginSetCustomHead(text) {
@@ -2500,7 +2511,7 @@
     for (var attempt = 0; attempt < 3; attempt += 1) {
       if (attempt > 0) await new Promise(function (resolve) { setTimeout(resolve, 420 * attempt); });
       try {
-        var actual = await knPluginGetCustomHead();
+        var actual = await knPluginGetCustomHead(expected === '');
         if (knPluginNormalizePersistedText(actual) === expected) return { ok: true, attempt: attempt + 1 };
       } catch (e) {
         lastError = e;
@@ -2615,9 +2626,18 @@
     if (!panel) return;
     var layout = panel.querySelector('.kn-plugin-layout');
     if (layout) {
-      layout.inert = busy || !knPluginManager.loaded;
+      layout.inert = busy || (!knPluginManager.loaded && !knPluginManager.rawText);
       layout.setAttribute('aria-busy', String(busy));
     }
+    var locked = busy || !knPluginManager.loaded;
+    var list = panel.querySelector('.kn-plugin-list-card');
+    if (list) list.inert = locked;
+    panel.querySelectorAll('#kn-plugin-editor-name, #kn-plugin-editor-code').forEach(function (field) {
+      field.readOnly = locked;
+    });
+    panel.querySelectorAll('.kn-plugin-editor-card button').forEach(function (btn) {
+      btn.disabled = !knPluginManager.activeId || (locked && btn.getAttribute('data-plugin-action') !== 'copyCode');
+    });
     panel.querySelectorAll('.kn-plugin-actions button').forEach(function (btn) {
       btn.disabled = busy || (!knPluginManager.loaded && btn.getAttribute('data-plugin-action') !== 'refresh');
     });
@@ -2954,13 +2974,26 @@
     knPluginRenderEditor();
   }
 
+  function knPluginHasUnsavedChanges() {
+    if (knPluginManager.dirty) return true;
+    var item = knPluginGetActive();
+    if (!item) return false;
+    var name = document.getElementById('kn-plugin-editor-name');
+    var code = document.getElementById('kn-plugin-editor-code');
+    return !!((name && name.value !== item.name) || (code && code.value !== item.content.replace(/\r\n?/g, '\n')));
+  }
+
   async function knPluginRefresh() {
     if (knPluginManager.busy) return;
+    if (knPluginHasUnsavedChanges() && !confirm('重新读取成功后将替换未保存的修改，继续吗？')) return;
     knPluginSetBusy(true);
     knPluginSetStatus('正在读取插件配置…', 'checking');
     try {
       var text = await knPluginGetCustomHead();
       var parsed = knPluginParse(text);
+      if (!parsed.plugins.length || /<!--\s*\[KANO_PLUGIN_(?:START|END)\]/.test(parsed.extras)) {
+        throw new Error('未读到完整插件列表，请重新读取');
+      }
       knPluginManager.rawText = text;
       knPluginManager.plugins = parsed.plugins;
       knPluginManager.extras = parsed.extras;
@@ -2971,8 +3004,10 @@
       knPluginRenderAll();
     } catch (e) {
       console.error('[KanoWebOS] 读取插件失败:', e);
+      knPluginManager.loaded = false;
       knPluginSetStatus('读取失败：' + (e && e.message ? e.message : String(e)), 'error');
-      knPluginRenderAll();
+      var empty = document.querySelector('#kn-plugin-list .kn-plugin-empty');
+      if (empty && !knPluginManager.plugins.length) empty.textContent = '尚未读取到插件，已暂停写入。';
     } finally {
       knPluginSetBusy(false);
     }
@@ -3837,7 +3872,7 @@
       ${s} .kn-plugin-status.warn{color:var(--set-warn)}
       ${s} .kn-plugin-status.error{color:var(--set-bad)}
       ${s} .kn-plugin-status.error,${s} .kn-plugin-status.warn{flex-basis:100%;white-space:normal;max-height:5.8em;overflow:auto}
-      ${s} .kn-plugin-actions button:disabled{opacity:.45;cursor:wait}
+      ${s} .kn-plugin-actions button:disabled,${s} .kn-plugin-editor-card button:disabled{opacity:.45;cursor:not-allowed}
       ${s} .kn-plugin-risk.top{display:none!important}
       ${s} .kn-plugin-head-right{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:10px!important;max-width:100%!important;min-width:0;overflow:visible!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
       ${s} .kn-plugin-native-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;max-width:100%}
@@ -4364,7 +4399,7 @@
       '<aside class="kn-plugin-list-card">',
       '<div class="kn-plugin-list-head">',
       '<div class="kn-plugin-list-title-row">',
-      '<div><strong>插件列表</strong><span id="kn-plugin-count" role="status">0 个插件</span></div>',
+      '<div><strong>插件列表</strong><span id="kn-plugin-count" role="status">暂未读取</span></div>',
       '<button type="button" id="kn-plugin-search-toggle" class="kn-plugin-search-toggle" title="搜索插件" aria-label="搜索插件">⌕</button></div>',
       '<input id="kn-plugin-search" aria-label="搜索插件名称或源码" type="text" placeholder="搜索插件名称 / 源码"></div>',
       '<div id="kn-plugin-list" class="kn-plugin-list">',
@@ -5721,7 +5756,7 @@
     } else if (tab === 'functions') {
       activateFunctionCenterCategory(functionCenterState.active, dialog);
     }
-    if (tab === 'plugins' && !knPluginManager.loaded) knPluginRefresh();
+    if (tab === 'plugins' && !knPluginManager.loaded && !knPluginManager.rawText) knPluginRefresh();
     if (tab === 'about') setTimeout(function () { checkGithubVersion({ quiet: true }); }, 30);
     var previousTab = dialog.getAttribute('data-settings-tab') || '';
     if (previousTab === 'forward' && tab !== previousTab) maskForwardSecrets(dialog);

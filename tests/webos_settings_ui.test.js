@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(path.join(__dirname, '..', 'Web重构_v26.19.0.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '..', 'Web重构_v26.19.1.js'), 'utf8');
 new vm.Script(source.replace(/^<script>/, '').replace(/<\/script>\s*$/, ''));
 let css = '';
 const sandbox = {
